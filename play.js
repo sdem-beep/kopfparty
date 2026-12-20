@@ -143,13 +143,21 @@ document.addEventListener('click',async e=>{
  case 'copy':await copy();break;
  case 'nativeShare':try{await navigator.share({title:document.title,text:T('Spielen wir eine Runde Wer bin ich?','Bir el Ben Kimim oynayalım mı?',"Want to play a round of Who am I?"),url:link()})}catch(err){if(err.name!=='AbortError')$('#copyStatus').textContent=T('Kopiere den Link, um ihn zu teilen.','Paylaşmak için bağlantıyı kopyala.',"Copy the link to share it.")}break;
  case 'sound':case 'tilt':toggle(b.dataset.a);break;
+ case 'gameType':chooseGame(b.dataset.type);break;
+ case 'manage':editTopic('mix');break;
+ case 'manageSelection':editTopic(selected.values().next().value || 'mix');break;
+ case 'createTopic':editTopic('create');break;
+ case 'editDeck':editTopic(b.dataset.id);break;
  case 'pick':pick(b.dataset.id);break;
  case 'own':editOwn();break;
  case 'clearDraft':$('#custom').value='';ownCount();$('#custom').focus();break;
  case 'saveOwn':applyOwn();break;
  case 'setup':setup();break;
  case 'option':updateOption(b);break;
- case 'new':startGame();break;
+ case 'new':
+  if (gameType === 'impostor') startImpostor(cfg.names.slice(0, cfg.players), pool());
+  else startGame();
+  break;
  case 'backSetup':home();setup();break;
  case 'begin':await begin();break;
  case 'hit':answer(true);break;

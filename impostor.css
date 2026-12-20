@@ -1,0 +1,112 @@
+.imp-stage {
+  padding-inline: max(14px, env(safe-area-inset-left));
+}
+.imp-panel {
+  max-width: 470px;
+}
+.imp-panel .panel-top {
+  margin-bottom: 14px;
+}
+.imp-panel h1:focus {
+  outline: 0;
+}
+.imp-panel .btn.full {
+  width: 100%;
+  margin-top: 15px;
+}
+.imp-panel .stack {
+  margin-top: 18px;
+}
+.imp-panel .stack .btn.full {
+  margin-top: 0;
+}
+.imp-owner {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+}
+.imp-owner .avatar,
+.imp-option .avatar {
+  flex: none;
+}
+.imp-step {
+  margin: 15px 0 0;
+  font-weight: 900;
+  font-size: .95rem;
+  color: #5f3d87;
+}
+.imp-cover-art {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 100px;
+  margin: 21px auto 16px;
+  border: 2px solid #d6bdff;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #9472ef, #6b43b7 58%, #45237f);
+  box-shadow: inset 1px 3px 4px #fff5, 0 4px #432b70, 0 9px 18px #3a215d2d;
+  transform: rotate(4deg);
+}
+.imp-cover-art::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2px;
+  border: 2px solid #cbb0ff;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 29% 14%, #b8a0f4, transparent 62%), linear-gradient(150deg, #8360cd, #4a2d86);
+  box-shadow: inset 0 2px 3px #fff4, 0 3px #52368b;
+  transform: translate(-8px, -2px) rotate(-13deg);
+}
+.imp-cover-art span {
+  font-size: 2.45rem;
+  filter: drop-shadow(0 3px 2px #35164d90);
+}
+.imp-secret-card {
+  padding: clamp(17px, 5vw, 29px);
+  margin: 18px 0;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 10% 0, #9b76e8, transparent 70%), linear-gradient(140deg, #7147bd, #463078);
+  border: 1px solid #ad8cef;
+  color: #fff;
+  box-shadow: inset 0 2px 2px #fff3, 0 3px 0 #462970, 0 8px 18px #41236423;
+}
+.imp-secret-card strong {
+  display: block;
+  font: 400 clamp(1.7rem, 7vw, 2.8rem)/1.12 var(--display);
+  text-wrap: balance;
+  text-shadow: 0 2px 2px #432a79;
+}
+.imp-category {
+  display: block;
+  margin-bottom: 8px;
+  font-size: .94rem;
+  font-weight: 850;
+  color: #fff6cf;
+}
+.imp-ballot {
+  display: grid;
+  gap: 9px;
+  margin: 20px 0 8px;
+}
+.imp-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 12px;
+  min-height: 47px;
+  text-align: left;
+}
+.imp-option[aria-pressed=true] {
+  outline: 2px solid #7342b9;
+  outline-offset: 1px;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .imp-cover-art { width: 52px; height: 60px; margin: 10px auto; }
+  .imp-cover-art span { font-size: 1.65rem; }
+  .imp-stage { align-items: start; }
+}
