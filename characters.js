@@ -93,9 +93,12 @@ window.KopfCharacters = (() => {
     ['short', 'Kurz', 'Kısa', 'Short'], ['long', 'Lang', 'Uzun', 'Long'],
     ['wavy', 'Wellig', 'Dalgalı', 'Wavy'], ['curly', 'Lockig', 'Kıvırcık', 'Curly'],
     ['afro', 'Afro', 'Afro', 'Afro'], ['braids', 'Zöpfe', 'Örgü', 'Braids'],
-    ['bun', 'Dutt', 'Topuz', 'Bun'], ['bald', 'Ohne Haare', 'Saçsız', 'Bald'],
+    ['bun', 'Dutt', 'Topuz', 'Bun'], ['bald', 'Glatze', 'Saçsız', 'Bald'],
+    ['buzzcut', 'Asker Tıraşı (3 mm)', 'Asker tıraşı (3 mm)', 'Buzz cut (3 mm)'],
     ['pixie', 'Pixie', 'Pixie', 'Pixie'], ['sidepart', 'Seitenscheitel', 'Yandan ayrık', 'Side part']
   ];
+  // Keep the original slot appearances when a player has no saved hairstyle.
+  const startingHair = ['short','long','wavy','curly','afro','braids','bun','bald','pixie','sidepart'];
   const glasses = [
     ['none', 'Ohne', 'Yok', 'None'], ['round', 'Rund', 'Yuvarlak', 'Round'],
     ['square', 'Eckig', 'Köşeli', 'Square'], ['cat', 'Geschwungen', 'Kavisli', 'Curved']
@@ -115,6 +118,7 @@ window.KopfCharacters = (() => {
   const label = row => tr(row[1], row[2], row[3]);
   const clampIndex = index => Number.isInteger(Number(index)) ? Math.max(0, Math.min(11, Number(index))) : 0;
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const canWearHeadscarf = profile => profile.gender !== 'male';
 
   function defaults(index) {
     const i = clampIndex(index);
@@ -124,10 +128,10 @@ window.KopfCharacters = (() => {
       skin:defaultSkins[(i * 3) % defaultSkins.length], face:faces[i % faces.length][0],
       eyes:eyes[i % eyes.length][0], nose:noses[(i + 2) % noses.length][0],
       mouth:mouths[i % mouths.length][0], brows:brows[i % brows.length][0],
-      hair:hair[i % hair.length][0], hairColor:hairColors[(i * 2) % hairColors.length],
+      hair:startingHair[i % startingHair.length], hairColor:hairColors[(i * 2) % hairColors.length],
       eyeColor:eyeColors[i % eyeColors.length], outfitColor:accents[i % accents.length],
       backdrop:backgrounds[i % backgrounds.length], glasses:i === 4 ? 'round' : 'none',
-      facialHair:'none', headwear:i === 7 ? 'hijab' : 'none',
+      facialHair:'none', headwear:'none',
       headwearColor:accents[(i + 2) % accents.length], freckles:false
     };
   }
@@ -142,7 +146,7 @@ window.KopfCharacters = (() => {
     for (const [field, values] of Object.entries(palettes)) {
       if (values.includes(source[field])) result[field] = source[field];
     }
-    result.headwear = source.headwear === 'hijab' ? 'hijab' : source.headwear === 'none' ? 'none' : result.headwear;
+    result.headwear = canWearHeadscarf(result) && source.headwear === 'hijab' ? 'hijab' : 'none';
     result.freckles = source.freckles === true;
     return result;
   }
@@ -214,15 +218,19 @@ window.KopfCharacters = (() => {
         braids:'M31 53Q30 19 64 21Q98 19 97 55L87 51Q82 34 65 32Q46 35 41 53Z',
         bun:'M32 54Q28 21 63 21Q99 21 96 55L89 50Q79 36 65 34Q51 38 39 53Z',
         bald:'',
+        buzzcut:'M35 55L34 44C34 28 48 20 64 20C82 20 94 29 94 45L93 55L89 59L87 46L83 38Q75 37 64 38Q53 37 45 38L41 46L39 59Z',
         pixie:'M33 59L30 42Q31 20 61 22Q82 13 99 33L89 34L100 40L88 47Q64 56 41 43L39 61Z',
         sidepart:'M34 56L31 43Q31 22 61 22Q93 16 97 42L91 56L86 39Q61 56 41 44L40 58Z'
       };
       front = styles[p.hair] ? `<path d="${styles[p.hair]}" fill="${hairFill}"/>` : '';
+      if (p.hair === 'buzzcut') {
+        front += `<defs><pattern id="${uid}-buzz" width="3.8" height="3.4" patternUnits="userSpaceOnUse"><path d="M.6 1.4l.35-.8M2.4 3l.4-.8" stroke="${mix(p.hairColor,'#ffffff',.42)}" stroke-linecap="round" stroke-width=".65"/></pattern></defs><path d="${styles.buzzcut}" fill="url(#${uid}-buzz)"/>`;
+      }
       if (p.hair === 'braids') {
         front += `<g fill="${hairFill}" stroke="${mix(p.hairColor, '#ffffff', .12)}" stroke-width=".65">${[34,94].map(x => Array.from({length:6}, (_, i) => `<ellipse cx="${x + (i % 2 ? 1 : -1)}" cy="${57 + i * 8}" rx="7" ry="6"/>`).join('')).join('')}</g><path d="M29 99h10M89 99h10" stroke="${p.outfitColor}" stroke-width="4" stroke-linecap="round"/>`;
       }
       if (p.hair === 'wavy' || p.hair === 'curly') front += `<path d="M31 55Q22 65 33 76Q40 82 30 95M97 55Q105 66 96 76Q88 83 99 97" fill="none" stroke="${mix(p.hairColor, '#ffffff', .14)}" stroke-width="4" stroke-linecap="round"/>`;
-      if (p.hair !== 'bald') front += `<path d="M43 32Q62 23 79 31" fill="none" stroke="#ffffff" stroke-opacity=".11" stroke-width="3.5" stroke-linecap="round"/>`;
+      if (p.hair !== 'bald' && p.hair !== 'buzzcut') front += `<path d="M43 32Q62 23 79 31" fill="none" stroke="#ffffff" stroke-opacity=".11" stroke-width="3.5" stroke-linecap="round"/>`;
     }
     let beard = '';
     if (p.facialHair === 'beard') beard = `<path d="M40 73Q47 82 53 81L64 84L75 81Q84 80 89 73L87 85Q80 99 64 103Q47 98 41 86Z" fill="${hairFill}"/><path d="M48 86Q64 100 80 86" fill="none" stroke="white" stroke-opacity=".08" stroke-width="2"/>`;
@@ -501,11 +509,22 @@ window.KopfCharacters = (() => {
     session.kindCardDraft = {...draft};
   }
 
+  function hairTabLabel(profile) {
+    return canWearHeadscarf(profile) ? tr('Haare & Tuch','Saç ve örtü','Hair & headscarf') : tr('Haare','Saç','Hair');
+  }
+
+  function headwearControls(profile) {
+    if (!canWearHeadscarf(profile)) return '';
+    return `${optionField('headwear',tr('Kopfbedeckung','Başörtüsü','Head covering'),[['none','Ohne','Yok','None'],['hijab','Hijab','Başörtüsü','Hijab']],profile)}
+      <div data-char-hair-note class="kp-char-note" ${profile.headwear === 'hijab' ? '' : 'hidden'}>${escape(tr('Die Frisur bleibt gespeichert und wird vom Tuch verdeckt.','Saç modeli kayıtlı kalır ve örtünün altında görünmez.','Your hairstyle stays saved beneath the headscarf.'))}</div>
+      ${colorField('headwearColor',tr('Tuchfarbe','Örtü rengi','Headscarf color'),accents,profile)}`;
+  }
+
   function editorBody(session) {
     const p = session.draft;
-    const tabs = [['face',tr('Gesicht','Yüz','Face')],['hair',tr('Haare & Tuch','Saç ve örtü','Hair & headscarf')],['extras',tr('Extras','Ek özellikler','Extras')]];
+    const tabs = [['face',tr('Gesicht','Yüz','Face')],['hair',hairTabLabel(p)],['extras',tr('Extras','Ek özellikler','Extras')]];
     return `<div class="kp-char-editor"><div class="kp-char-preview-bar"><div class="kp-char-preview" data-char-preview>${portrait(p)}</div><div class="kp-char-preview-copy"><span class="kp-char-eyebrow">${escape(tr('Deine Spielfigur','Oyun karakterin','Your character'))}</span><strong>${escape(tr('Spieler ','Oyuncu ','Player ') + (session.index + 1))}</strong><button type="button" class="kp-char-random" data-char-action="random"><span aria-hidden="true">✦</span> ${escape(tr('Zufälliger Look','Rastgele görünüm','Random look'))}</button>
-      <button type="button" class="kp-char-reset" data-char-action="reset" disabled>${escape(tr('Änderungen zurücksetzen','Değişiklikleri geri al','Undo changes'))}</button></div></div><div class="kp-char-content">${kindPicker(session)}<div data-char-human ${p.kind === 'human' ? '' : 'hidden'}>${optionField('gender',tr('Geschlecht','Cinsiyet','Gender'),genders,p)}<p class="kp-char-note">${escape(tr('Die Auswahl ändert das Gesicht. Frisur und Extras wählst du selbst.','Bu seçim yüzü değiştirir. Saç modelini ve aksesuarları sen seçersin.','This changes the face. You choose the hairstyle and extras.'))}</p><div class="kp-char-tabs" role="tablist" aria-label="${escape(tr('Figur gestalten','Karakteri düzenle','Customize character'))}">${tabs.map(([id,text],i) => `<button type="button" role="tab" id="kp-char-tab-${id}" aria-controls="kp-char-panel-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-char-tab="${id}">${escape(text)}</button>`).join('')}</div><section role="tabpanel" id="kp-char-panel-face" aria-labelledby="kp-char-tab-face" data-char-panel="face">${colorField('skin',tr('Hautton','Ten rengi','Skin tone'),skins,p)}${optionField('face',tr('Gesichtsform','Yüz şekli','Face shape'),faces,p)}${optionField('eyes',tr('Augenform','Göz şekli','Eye shape'),eyes,p)}${colorField('eyeColor',tr('Augenfarbe','Göz rengi','Eye color'),eyeColors,p)}${optionField('nose',tr('Nasenform','Burun şekli','Nose shape'),noses,p)}${optionField('mouth',tr('Mund & Lippen','Ağız ve dudaklar','Mouth & lips'),mouths,p)}${optionField('brows',tr('Augenbrauen','Kaşlar','Eyebrows'),brows,p)}</section><section role="tabpanel" id="kp-char-panel-hair" aria-labelledby="kp-char-tab-hair" data-char-panel="hair" hidden>${optionField('headwear',tr('Kopfbedeckung','Başörtüsü','Head covering'),[['none','Ohne','Yok','None'],['hijab','Hijab','Başörtüsü','Hijab']],p)}<div data-char-hair-note class="kp-char-note" ${p.headwear === 'hijab' ? '' : 'hidden'}>${escape(tr('Die Frisur bleibt gespeichert und wird vom Tuch verdeckt.','Saç modeli kayıtlı kalır ve örtünün altında görünmez.','Your hairstyle stays saved beneath the headscarf.'))}</div>${colorField('headwearColor',tr('Tuchfarbe','Örtü rengi','Headscarf color'),accents,p)}${optionField('hair',tr('Frisur','Saç modeli','Hairstyle'),hair,p)}${colorField('hairColor',tr('Haarfarbe','Saç rengi','Hair color'),hairColors,p)}</section><section role="tabpanel" id="kp-char-panel-extras" aria-labelledby="kp-char-tab-extras" data-char-panel="extras" hidden>${optionField('glasses',tr('Brille','Gözlük','Glasses'),glasses,p)}${optionField('facialHair',tr('Bart','Sakal','Facial hair'),facialHair,p)}<fieldset class="kp-char-field"><legend>${escape(tr('Sommersprossen','Çiller','Freckles'))}</legend><button type="button" class="kp-char-choice" data-char-field="freckles" data-char-value="toggle" aria-pressed="${p.freckles}">${escape(tr('Sommersprossen','Çiller','Freckles'))}</button></fieldset></section></div><div data-char-animal ${p.kind === 'animal' ? '' : 'hidden'}><fieldset class="kp-char-field"><legend>${escape(tr('Wähle deine Tierfigur','Hayvan karakterini seç','Choose your animal'))}</legend><div class="kp-char-animal-grid" data-colors="${p.backdrop} ${p.outfitColor}">${speciesButtons(p)}</div></fieldset></div>${monsterPicker(p)}
+      <button type="button" class="kp-char-reset" data-char-action="reset" disabled>${escape(tr('Änderungen zurücksetzen','Değişiklikleri geri al','Undo changes'))}</button></div></div><div class="kp-char-content">${kindPicker(session)}<div data-char-human ${p.kind === 'human' ? '' : 'hidden'}>${optionField('gender',tr('Geschlecht','Cinsiyet','Gender'),genders,p)}<p class="kp-char-note">${escape(tr('Die Auswahl ändert das Gesicht. Frisur und Extras wählst du selbst.','Bu seçim yüzü değiştirir. Saç modelini ve aksesuarları sen seçersin.','This changes the face. You choose the hairstyle and extras.'))}</p><div class="kp-char-tabs" role="tablist" aria-label="${escape(tr('Figur gestalten','Karakteri düzenle','Customize character'))}">${tabs.map(([id,text],i) => `<button type="button" role="tab" id="kp-char-tab-${id}" aria-controls="kp-char-panel-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-char-tab="${id}">${escape(text)}</button>`).join('')}</div><section role="tabpanel" id="kp-char-panel-face" aria-labelledby="kp-char-tab-face" data-char-panel="face">${colorField('skin',tr('Hautton','Ten rengi','Skin tone'),skins,p)}${optionField('face',tr('Gesichtsform','Yüz şekli','Face shape'),faces,p)}${optionField('eyes',tr('Augenform','Göz şekli','Eye shape'),eyes,p)}${colorField('eyeColor',tr('Augenfarbe','Göz rengi','Eye color'),eyeColors,p)}${optionField('nose',tr('Nasenform','Burun şekli','Nose shape'),noses,p)}${optionField('mouth',tr('Mund & Lippen','Ağız ve dudaklar','Mouth & lips'),mouths,p)}${optionField('brows',tr('Augenbrauen','Kaşlar','Eyebrows'),brows,p)}</section><section role="tabpanel" id="kp-char-panel-hair" aria-labelledby="kp-char-tab-hair" data-char-panel="hair" hidden><div data-char-headwear>${headwearControls(p)}</div>${optionField('hair',tr('Frisur','Saç modeli','Hairstyle'),hair,p)}${colorField('hairColor',tr('Haarfarbe','Saç rengi','Hair color'),hairColors,p)}</section><section role="tabpanel" id="kp-char-panel-extras" aria-labelledby="kp-char-tab-extras" data-char-panel="extras" hidden>${optionField('glasses',tr('Brille','Gözlük','Glasses'),glasses,p)}${optionField('facialHair',tr('Bart','Sakal','Facial hair'),facialHair,p)}<fieldset class="kp-char-field"><legend>${escape(tr('Sommersprossen','Çiller','Freckles'))}</legend><button type="button" class="kp-char-choice" data-char-field="freckles" data-char-value="toggle" aria-pressed="${p.freckles}">${escape(tr('Sommersprossen','Çiller','Freckles'))}</button></fieldset></section></div><div data-char-animal ${p.kind === 'animal' ? '' : 'hidden'}><fieldset class="kp-char-field"><legend>${escape(tr('Wähle deine Tierfigur','Hayvan karakterini seç','Choose your animal'))}</legend><div class="kp-char-animal-grid" data-colors="${p.backdrop} ${p.outfitColor}">${speciesButtons(p)}</div></fieldset></div>${monsterPicker(p)}
       <div class="kp-char-colors" data-char-colors ${p.kind === 'monster' ? 'hidden' : ''}>${colorField('outfitColor',tr('Kleidungsfarbe','Kıyafet rengi','Clothing color'),accents,p)}${colorField('backdrop',tr('Hintergrund','Arka plan','Background'),backgrounds,p)}</div><p class="kp-char-note kp-char-storage">${escape(tr('Deine Figur wird nur auf diesem Gerät gespeichert.','Karakterin yalnızca bu cihazda saklanır.','Your character is saved only on this device.'))}</p><span class="kp-char-sr" data-char-status role="status" aria-live="polite"></span></div></div>`;
   }
 
@@ -534,7 +553,13 @@ window.KopfCharacters = (() => {
     }
     m.querySelector('[data-char-colors]').hidden = p.kind === 'monster';
     m.querySelector('[data-char-action="reset"]').disabled = Object.keys(p).every(field => session.original[field] === p[field]);
-    m.querySelector('[data-char-hair-note]').hidden = p.headwear !== 'hijab';
+    const headwear = m.querySelector('[data-char-headwear]');
+    if (Boolean(headwear.firstElementChild) !== canWearHeadscarf(p)) {
+      headwear.innerHTML = headwearControls(p);
+      m.querySelector('[data-char-tab="hair"]').textContent = hairTabLabel(p);
+    }
+    const hairNote = headwear.querySelector('[data-char-hair-note]');
+    if (hairNote) hairNote.hidden = p.headwear !== 'hijab';
     m.querySelectorAll('[data-char-field]').forEach(control => {
       const field = control.dataset.charField;
       const selected = field === 'freckles' ? p.freckles : p[field] === control.dataset.charValue;
@@ -556,8 +581,9 @@ window.KopfCharacters = (() => {
     } else {
       for (const field of ['face','eyes','nose','mouth','brows','hair','glasses']) next[field] = pick(enums[field])[0];
       next.facialHair = next.gender === 'female' || Math.random() < .5 ? 'none' : pick(facialHair.slice(1))[0];
-      for (const field of ['skin','hairColor','eyeColor','headwearColor']) next[field] = pick(palettes[field]);
-      next.headwear = Math.random() < .18 ? 'hijab' : 'none';
+      for (const field of ['skin','hairColor','eyeColor']) next[field] = pick(palettes[field]);
+      if (canWearHeadscarf(next)) next.headwearColor = pick(accents);
+      next.headwear = canWearHeadscarf(next) && Math.random() < .18 ? 'hijab' : 'none';
       next.freckles = Math.random() < .3;
     }
     next.outfitColor = pick(accents);

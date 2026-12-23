@@ -3,13 +3,13 @@
 // Recolour the individually illustrated materials and gently reshape each face at its own landmarks.
 window.KopfHumanPortrait = (() => {
   const size=216;
-  const styles=['short','long','wavy','curly','afro','braids','bun','bald','pixie','sidepart','hijab'];
+  const styles=['short','long','wavy','curly','afro','braids','bun','bald','pixie','sidepart','hijab','buzzcut'];
   // Left iris, right iris, and centre of the smile in each square of the studio sheet.
   const diverseAnchors=[
     [.414,.469,.612,.466,.519,.663],[.401,.474,.612,.470,.511,.655],[.408,.475,.617,.468,.522,.655],
     [.410,.469,.617,.462,.522,.650],[.418,.515,.617,.509,.524,.686],[.407,.454,.615,.451,.519,.637],
     [.413,.520,.612,.515,.516,.691],[.396,.447,.607,.444,.502,.648],[.399,.485,.633,.479,.523,.664],
-    [.408,.456,.617,.454,.518,.659],[.395,.462,.618,.457,.512,.649]
+    [.408,.456,.617,.454,.518,.659],[.395,.462,.618,.457,.512,.649],[.396,.447,.607,.444,.502,.648]
   ];
   const faces={oval:[1,1,0],round:[1.07,.95,.05],angular:[1,.99,.14],heart:[1.035,1.02,-.16],
     wide:[1.14,.98,.08],long:[.93,1.10,-.01]};
@@ -21,7 +21,8 @@ window.KopfHumanPortrait = (() => {
     bow:[.88,1.05,.004],wide:[1.19,.89,.006],small:[.77,.76,0]};
   const brows={soft:[1,1,0,0],straight:[1,.70,0,.003],arched:[.98,1.13,.14,-.014],
     bold:[1.10,1.30,0,.001],angled:[1.03,1.06,.24,-.003]};
-  const index=p=>Math.max(0,styles.indexOf(p.headwear==='hijab'?'hijab':p.hair));
+  const wearsHijab=p=>p.gender!=='male' && p.headwear==='hijab';
+  const index=p=>Math.max(0,styles.indexOf(wearsHijab(p)?'hijab':p.hair));
   const clamp=v=>Math.min(1,Math.max(0,v));
   const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
   const blend=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
@@ -32,13 +33,13 @@ window.KopfHumanPortrait = (() => {
       [.414,.468,.610,.467,.517,.658],[.406,.469,.608,.467,.515,.658],[.414,.472,.613,.468,.525,.658],
       [.415,.468,.612,.464,.523,.658],[.421,.497,.613,.492,.521,.677],[.411,.458,.609,.455,.515,.647],
       [.416,.498,.610,.494,.518,.678],[.402,.460,.606,.455,.506,.653],[.412,.469,.620,.466,.517,.659],
-      [.411,.461,.613,.456,.519,.659],[.404,.461,.611,.456,.515,.654]
+      [.411,.461,.613,.456,.519,.659],[.404,.461,.611,.456,.515,.654],[.402,.460,.606,.455,.506,.653]
     ]},
     male:{src:'assets/human-studio-male.webp',anchors:[
       [.413,.449,.605,.447,.522,.657],[.407,.448,.596,.448,.511,.657],[.408,.449,.595,.447,.506,.657],
       [.405,.448,.594,.448,.510,.656],[.415,.458,.601,.457,.518,.662],[.408,.444,.597,.448,.506,.657],
       [.408,.453,.593,.457,.506,.660],[.403,.443,.598,.446,.495,.657],[.415,.443,.602,.446,.513,.659],
-      [.407,.445,.596,.445,.507,.660],[.404,.443,.593,.444,.510,.655]
+      [.407,.445,.596,.445,.507,.660],[.404,.443,.593,.444,.510,.655],[.403,.443,.598,.446,.495,.657]
     ]}
   };
   const sheetFor=p=>sheets[p.gender]||sheets.diverse;
@@ -94,7 +95,7 @@ window.KopfHumanPortrait = (() => {
       const mouth=region(x-mx,y-my,.123,.062);
       const lum=Math.min(255,Math.round(r*.27+g*.56+b*.17));
       let palette=null, preserve=0, mouthLight=1;
-      if(p.headwear==='hijab'&&b>g*1.17&&r>g*1.09&&b>r*1.08)palette=wrap;
+      if(wearsHijab(p)&&b>g*1.17&&r>g*1.09&&b>r*1.08)palette=wrap;
       else if(b>r*1.12&&b>g*1.14)palette=hair;
       else if(eye && g>b*1.21 && g>r*.94)palette=iris;
       else if(g>r*1.09 && b>r*1.08 && !eye)palette=shirt;
@@ -164,7 +165,7 @@ window.KopfHumanPortrait = (() => {
         const img=new Image();
         img.onload=()=>resolve(img);
         img.onerror=()=>reject(new Error('Portrait image unavailable'));
-        img.src=src;
+        img.src=src+'?v=13';
       });
       images.set(src,loading);
       loading.catch(()=>images.delete(src));
@@ -184,7 +185,7 @@ window.KopfHumanPortrait = (() => {
     cells.set(key,pixels);return pixels;
   }
   function baked(p,img){
-    const key=[p.gender,p.headwear==='hijab'?'hijab':p.hair,p.skin,p.face,p.eyes,p.nose,p.mouth,p.brows,p.hairColor,
+    const key=[p.gender,index(p),p.skin,p.face,p.eyes,p.nose,p.mouth,p.brows,p.hairColor,
       p.eyeColor,p.outfitColor,p.headwearColor,p.glasses,p.facialHair,p.freckles].join('|');
     if(rendered.has(key))return rendered.get(key);
     const node=canvas(),ctx=node.getContext('2d'),image=ctx.createImageData(size,size);
