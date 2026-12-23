@@ -6,9 +6,9 @@ Redaktioneller Stand: 23. Dezember 2026. Datenquelle: `worlds.js`.
 
 - 88 Länderpakete in sechs Navigationsregionen (31 Europa, 15 Nordafrika und Naher Osten, 19 Asien, 9 Afrika, 10 Amerika, 4 Ozeanien).
 - Mindestens 24 Begriffe pro Land. Ausgebaut sind insbesondere Japan (50), Albanien (32), Kosovo (28), die Türkei (32) und Palästina (28).
-- Acht Kultur-Specials mit je 24 Begriffen zu albanischer, arabischer, kurdischer, japanischer, koreanischer und Māori-Kultur sowie zu Musik in Westafrika und Musik und Tanz in der Karibik. Die Kultur-Specials sind unter „Beliebt“ und im Reiter „Länder & Kulturen“ direkt auswählbar.
+- Neun Kultur-Specials. Acht Pakete enthalten je 24 Begriffe zu albanischer, arabischer, kurdischer, japanischer, koreanischer und Māori-Kultur sowie zu Musik in Westafrika und Musik und Tanz in der Karibik. „Türkische Kultur“ umfasst die bisherigen Wörter des Türkei-Specials (101 auf Deutsch, 134 auf Türkisch und 117 auf Englisch). Die Kultur-Specials sind unter „Beliebt“ und im Reiter „Länder & Kulturen“ direkt auswählbar.
 - 16 Pakete für Anime, Manga und Animation: allgemeine Anime/Manga-Begriffe, Animefiguren, Naruto, One Piece, Dragon Ball, Sailor Moon, Studio Ghibli, Pokémon, Demon Slayer, Attack on Titan, Spy × Family, Jujutsu Kaisen, Disneyfiguren, Pixarfiguren, Cartoonfiguren und weitere Animationsfilme.
-- Zusammen 3.187 Karteneinträge je Sprache, davon 2.210 in Länderpaketen, 192 in Kultur-Specials und 785 in Fanpaketen. Ein Begriff kann zu mehreren passenden Paketen gehören.
+- Zusammen 3.288 deutsche, 3.321 türkische und 3.304 englische Karteneinträge. Davon entfallen jeweils 2.210 auf Länderpakete und 785 auf Fanpakete. Ein Begriff kann zu mehreren passenden Paketen gehören.
 - Deutsch, Türkisch und Englisch sind durchgehend vorhanden. Eigennamen und lokale Bezeichnungen bleiben teilweise identisch. Geläufige übersetzbare Sachbegriffe und Titel sind lokalisiert.
 
 Die Pakete sind eine Auswahl für Ratespiele. Sie bilden kein vollständiges Bild eines Landes ab und behaupten nicht, dass alle Menschen dort dieselben Bräuche, Gerichte oder Vorlieben teilen. Geteilte Traditionen dürfen in mehreren Ländern vorkommen. Die groben Bereichsbezeichnungen dienen der Navigation; insbesondere transkontinentale Länder lassen sich nicht auf einen einzigen Kulturraum reduzieren.
@@ -23,11 +23,11 @@ window.KopfWorlds.countries;
 window.KopfWorlds.stats();
 ```
 
-`getDecks(lang)` liefert neue Objekte mit den Feldern `id`, `title`, `color`, `words`, `icon`, `section`, `region`, `searchNames`. Einträge haben stabile IDs mit `country_`, `culture_` oder `fan_`. Die Bereiche heißen `countries`, `cultures` und `popculture`. Ungültige Sprachen fallen auf Deutsch zurück. Die Wortarrays werden pro Aufruf neu erzeugt, damit Änderungen im Spiel die Quelldaten nicht überschreiben.
+`getDecks(lang)` liefert neue Objekte mit den Feldern `id`, `title`, `color`, `words`, `icon`, `section`, `region`, `searchNames`. Einträge haben stabile IDs mit `country_`, `culture_` oder `fan_`. Das frühere Türkei-Special behält für Spielstände, Mischungen und Wortergänzungen die ID `turkey`. Die Bereiche heißen `countries`, `cultures` und `popculture`. Ungültige Sprachen fallen auf Deutsch zurück. Die Wortarrays werden pro Aufruf neu erzeugt, damit Änderungen im Spiel die Quelldaten nicht überschreiben.
 
 `countries` enthält eingefrorene Metadaten: `id`, `icon`, `region`, `titles: {de,tr,en}`, `wordCount` und `searchNames`. Die Regionalgruppen lauten `europe`, `mena`, `asia`, `africa`, `americas` und `oceania`. Fanpakete verwenden `anime` oder `animation`.
 
-`stats()` liefert `countryCount`, `cultureCount`, `fanCount`, `deckCount`, `totalWords`, `minCountryWords` und `languages`. `totalWords` zählt Karteneinträge je Sprache, einschließlich sinnvoller Überschneidungen zwischen Paketen.
+`stats(lang)` liefert `countryCount`, `cultureCount`, `fanCount`, `deckCount`, `totalWords`, `minCountryWords` und `languages`. `totalWords` zählt die Karteneinträge der gewählten Sprache (standardmäßig Deutsch), einschließlich Überschneidungen zwischen Paketen.
 
 ## Gezielte Quellenprüfung
 

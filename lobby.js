@@ -118,10 +118,11 @@
   function cultureCard(deck){
     const checked=selected.has(deck.id);
     const art=cultureArt[deck.id];
+    const image=deck.id==='turkey'?'<img src="assets/turkish-tea.webp" alt="">':art?'':esc(deck.icon);
     const editLabel=T(deck.title+' bearbeiten',deck.title+' temasını düzenle','Edit '+deck.title);
     return `<div class="kp-culture-item">
       <button type="button" class="kp-culture-pick" data-a="pick" data-id="${esc(deck.id)}" aria-pressed="${checked}">
-        <span class="kp-culture-art" aria-hidden="true" ${art?`style="--art-position:${art}"`:''}>${art?'':esc(deck.icon)}</span>
+        <span class="kp-culture-art" aria-hidden="true" ${art?`style="--art-position:${art}"`:''}>${image}</span>
         <span class="kp-culture-wording"><strong>${esc(deck.title)}</strong><small>${count(deck.words.length)}</small></span>
         <span class="kp-culture-tick" aria-hidden="true">${ic('check')}</span>
       </button>
@@ -129,10 +130,11 @@
   }
   function cultureShelf(decks,featured=false){
     if(!decks.length)return '';
+    const ordered=decks.slice().sort((a,b)=>a.title.localeCompare(b.title,lang));
     return `<section class="kp-culture-shelf" aria-label="${cultureTitle()}"><div class="kp-culture-head">
       <h3>${cultureTitle()}</h3>
       ${featured?`<button data-a="topicTab" data-tab="countries" class="kp-culture-link">${T('Alle Länder & Kulturen','Tüm ülkeler ve kültürler','All countries & cultures')} ›</button>`:''}</div>
-      <div class="kp-culture-grid">${decks.map(cultureCard).join('')}</div>
+      <div class="kp-culture-grid">${ordered.map(cultureCard).join('')}</div>
       ${featured?`<button data-a="cultureMix" class="kp-culture-mix">${ic('plus')}${T('Kultur-Mix wählen','Kültür karmasını seç','Choose the culture mix')}</button>`:''}</section>`;
   }
   function topicBody(){
