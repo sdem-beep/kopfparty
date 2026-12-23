@@ -1,0 +1,23 @@
+.bid-stage{width:min(100%,620px);margin:0 auto;padding:clamp(12px,4vw,36px);color:#fff7eb}
+.bid-stage header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 3px 16px}
+.bid-stage header b{font-size:clamp(1rem,3vw,1.3rem)}
+.bid-menu{padding:9px 16px;min-height:44px;border:1px solid #fff5;border-radius:20px;color:inherit;background:#402657}
+.bid-card{position:relative;text-align:center;border-radius:30px;padding:clamp(18px,5vw,36px);background:radial-gradient(ellipse at 85% 0%,#8c6758 0%,transparent 40%),linear-gradient(148deg,#5b354c,#34203f 80%);box-shadow:inset 0 2px 0 #ffda9980,0 6px 0 #23142e,0 18px 36px #160c3344;border:1px solid #cf966982}
+.bid-card h1,.bid-card h2{color:#fff3d4;line-height:1.12;overflow-wrap:anywhere}
+.bid-card h1{font-size:clamp(1.7rem,6vw,2.8rem);margin:.35em 0 .65em}
+.bid-card h2{font-size:clamp(1.3rem,4vw,1.95rem);margin:14px 0}
+.bid-card p{max-width:37ch;margin:15px auto;line-height:1.45;color:#fff4e8}
+.bid-card .bid-round,.bid-card .bid-caption{font-size:.82rem;font-weight:900;color:#ffdea4;margin:0 auto 8px}
+.bid-person{display:inline-flex;align-items:center;justify-content:center;gap:10px;overflow-wrap:anywhere}
+.bid-person .kp-avatar{width:46px;height:46px;flex-shrink:0}
+.bid-person strong{font-size:1.15rem;min-width:0}
+.bid-stepper{display:flex;align-items:center;justify-content:center;gap:22px;margin:17px auto}
+.bid-stepper strong{min-width:2ch;font-size:2.3rem;color:#ffe4a3;font-variant-numeric:tabular-nums}
+.bid-adjust{display:grid;place-items:center;min-width:52px;min-height:52px;border-radius:16px;border:1px solid #fff7;box-shadow:0 3px #8e6147;background:#fff0d6;color:#4a2541;font-size:1.5rem;font-weight:900}
+.bid-adjust:disabled{opacity:.36}
+.bid-clock{color:#ffe7b0;font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums}
+.bid-card>.btn{display:flex;margin:14px auto 0;justify-content:center;width:min(100%,330px)}
+.bid-ranking{list-style:none;padding:0;margin:20px auto;max-width:330px}
+.bid-ranking li{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff26;gap:10px}
+.bid-ranking .bid-person{text-align:left}
+.bid-ranking .kp-avatar{width:34px;height:34px}

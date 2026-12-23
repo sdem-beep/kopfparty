@@ -1,6 +1,6 @@
 # Kopfparty
 
-Fünf Partyspiele an einem gemeinsamen Handy – mit eigenen Charakteren, persönlichen Wortlisten und Themen aus aller Welt.
+Acht Partyspiele an einem gemeinsamen Handy – mit eigenen Charakteren, persönlichen Wortlisten und Themen aus aller Welt.
 
 - [Deutsch](https://sdem-beep.github.io/kopfparty/?lang=de)
 - [Türkçe](https://sdem-beep.github.io/kopfparty/?lang=tr)
@@ -8,15 +8,15 @@ Fünf Partyspiele an einem gemeinsamen Handy – mit eigenen Charakteren, persö
 
 ## Spielen
 
-1. Spiel wählen: **Wer bin ich?**, **Impostor**, **Wörterfallen**, **Zeichnen & Raten** oder **Blitzkette**.
+1. Spiel wählen: **Wer bin ich?**, **Impostor**, **Wörterfallen**, **Zeichnen & Raten**, **Blitzkette**, **Monster-Casting**, **Wer bietet mehr?** oder **Koffer-Chaos**.
 2. Themen auswählen oder nach einem Land, Anime oder anderen Thema suchen. Mehrere Kategorien lassen sich kombinieren.
 3. Zwei bis zwölf Personen oder Teams einstellen, Namen und Charaktere wählen, starten. Zeit, Runden und Steuerung stehen unter „Weitere Einstellungen“.
 
-Für Impostor spielen Einzelpersonen; bei zwei Personen startet das bestehende Wortduell. Für die anderen Spiele können Einträge auch Teams sein. Die Gruppe bewertet die Antworten gemeinsam.
+Für Impostor spielen Einzelpersonen; bei zwei Personen startet das bestehende Wortduell. Monster-Casting wird ebenfalls mit Einzelpersonen gespielt. Zu zweit löst ihr die Mission gemeinsam. Für die anderen Spiele können Einträge auch Teams sein. Die Gruppe bewertet die Antworten gemeinsam.
 
 ## Charaktere
 
-Zwölf lokale Spielerprofile. Zur Auswahl stehen Menschen, zwölf Tiere und zwölf Monster – darunter sechs lustige Monster und sechs Griesgrame. Menschliche Figuren besitzen drei getrennte Geschlechtsoptionen (Weiblich, Männlich, Divers) und frei kombinierbare Hauttöne, Gesichtsformen, Augen, Nase, Mund, Frisuren, Haarfarben und Accessoires einschließlich optionalem Hijab. Geschlecht und Nationalität bestimmen keine Gestaltung.
+Bis zu zwölf Spielerplätze. Über „Profile“ lassen sich Namen zusammen mit ihren Figuren auf dem Gerät speichern und in späteren Runden auf einem beliebigen Platz auswählen. Zur Auswahl stehen Menschen, zwölf Tiere und zwölf Monster – darunter sechs lustige Monster und sechs Griesgrame. Menschliche Figuren besitzen drei getrennte Geschlechtsoptionen (Weiblich, Männlich, Divers) und frei kombinierbare Hauttöne, Gesichtsformen, Augen, Nase, Mund, Frisuren, Haarfarben und Accessoires einschließlich optionalem Hijab. Geschlecht und Nationalität bestimmen keine Gestaltung.
 
 Menschen und Tiere werden als eigene SVG-Grafiken im Browser gezeichnet. Die zwölf Monsterporträts sind in zwei lokalen WebP-Bilddateien gebündelt und stehen nach der Offline-Vorbereitung auch ohne Internet bereit.
 

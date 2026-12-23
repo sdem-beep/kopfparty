@@ -8,9 +8,12 @@ window.KopfSession = (() => {
   }
   function checkpoint(){
     if(restoring||typeof page==='undefined'||page==='home')return;
-    if(page==='final'||page==='party-final'){clear();return;}
+    if(['final','party-final','casting-final','koffer-final','bidding-final'].includes(page)){clear();return;}
     let payload=null;
-    if(page.startsWith('party-')){
+    if(window.KopfLobby.extraGames()[page]){
+      const state=window.KopfLobby.extraGames()[page].snapshot();
+      if(state)payload={kind:page,state};
+    }else if(page.startsWith('party-')){
       const state=window.KopfPartyModes?.snapshot();
       if(state)payload={kind:'party',state};
     }else if(page==='impostor'){
@@ -28,7 +31,7 @@ window.KopfSession = (() => {
   }
   function get(){
     const saved=read(KEY,null);
-    return saved&&saved.version===2&&['de','tr','en'].includes(saved.language)&&['classic','impostor','party'].includes(saved.kind)?saved:null;
+    return saved&&saved.version===2&&['de','tr','en'].includes(saved.language)&&['classic','impostor','party',...Object.keys(window.KopfLobby.extraGames())].includes(saved.kind)?saved:null;
   }
   function renderResume(){
     const el=$('#kp-resume');if(!el)return;
@@ -45,7 +48,7 @@ window.KopfSession = (() => {
     try{
       stopClock();sleep();close();window.KopfPartyModes?.stop();
       lang=saved.language;save('language',lang);
-      if(!['classic','impostor','wordtrap','draw','blitz'].includes(saved.gameType))throw new Error('Invalid game');
+      if(!window.KopfLobby.validTypes.includes(saved.gameType))throw new Error('Invalid game');
       gameType=saved.gameType;
       const config=saved.cfg||{};
       cfg.players=Math.min(12,Math.max(2,Number(config.players)||2));
@@ -53,10 +56,13 @@ window.KopfSession = (() => {
       cfg.rounds=Math.min(5,Math.max(1,Number(config.rounds)||1));
       cfg.mode=['tips','yes','mime'].includes(config.mode)?config.mode:'tips';
       cfg.names=Array.from({length:12},(_,i)=>String(config.names?.[i]||'').slice(0,18));
-      cfg.teamMode=config.teamMode===true&&gameType!=='impostor';
+      cfg.teamMode=config.teamMode===true&&!window.KopfLobby.individualOnly(gameType);
       languageData();selected.clear();(Array.isArray(saved.selected)?saved.selected:[]).forEach(id=>selected.add(id));
       window.KopfLobby.ensureSelection();window.KopfLobby.persist();
-      if(saved.kind==='party'){
+      const module=window.KopfLobby.extraGames()[saved.kind];
+      if(module){
+        game=null;if(gameType!==saved.kind||!module.restore(saved.state))throw new Error('Invalid game state');
+      }else if(saved.kind==='party'){
         game=null;if(!window.KopfPartyModes.restore(saved.state))throw new Error('Invalid party game');
       }else if(saved.kind==='impostor'){
         game=null;if(!KopfpartyImpostor.restore(saved.state))throw new Error('Invalid impostor game');
@@ -144,4 +150,3 @@ window.KopfApp = (() => {
   KopfSession.renderResume();refreshStatus();
   return {refreshStatus,info};
 })();
-

@@ -1,0 +1,92 @@
+.cast-stage {
+  padding: clamp(12px, 3vw, 32px) max(13px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-bottom));
+}
+.cast-panel { width: min(100%, 560px); max-width: 100%; }
+.cast-bar, .cast-actor, .cast-player, .cast-duo, .cast-tally, .cast-standing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cast-bar {
+  justify-content: space-between;
+  text-align: left;
+  color: #694187;
+  font-size: .9rem;
+  font-weight: 900;
+}
+.cast-panel h1 {
+  margin: 15px 0;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.cast-panel h1:focus { outline: none; }
+.cast-panel .btn.full { width: 100%; margin-top: 13px; }
+.cast-panel .textbtn { display: block; margin-inline: auto; }
+.cast-panel > p { line-height: 1.45; }
+.cast-mission {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0;
+  padding: 15px 17px;
+  border: 1px solid #e8c1a0;
+  border-radius: 17px;
+  background: linear-gradient(125deg,#fff5c9,#ffeadc 68%,#ffe4d7);
+  box-shadow: inset 0 2px 2px #fff9,0 3px 0 #e7c2ae;
+  text-align: left;
+}
+.cast-mission > span { font-size: 1.75rem; line-height: 1.2; }
+.cast-mission p { margin: 0; color: #483047; }
+.cast-duo { justify-content: center; flex-wrap: wrap; margin-block: 24px 12px; }
+.cast-join { color: #9c70a9; }
+.cast-player { display: inline-flex; min-width: 0; overflow-wrap: anywhere; }
+.cast-player .kp-avatar { width: 40px; height: 40px; flex: 0 0 40px; }
+.cast-passto { padding: 12px 0 8px; }
+.cast-passto .cast-player { display: inline-grid; justify-items: center; font-size: 1.4rem; }
+.cast-passto .kp-avatar { width: 84px; height: 84px; }
+.cast-role {
+  display: flex; align-items: center; gap: 14px; padding: 14px;
+  margin-bottom: 15px; background: linear-gradient(140deg,#f3eaff,#eee6fc 65%,#e0dbfb);
+  border: 1px solid #dbcaed; border-radius: 18px; text-align: left;
+}
+.cast-portrait { display: block; width: clamp(78px,20vw,120px); flex-shrink: 0; }
+.cast-portrait.small { width: 54px; }
+.cast-portrait .kp-avatar { width: 100%; height: auto; aspect-ratio: 1; }
+.cast-traits { margin: 0; display: grid; gap: 8px; }
+.cast-traits dt, .cast-actor small { display: block; color: #684279; font-size: .83rem; font-weight: 900; }
+.cast-traits dd { margin: 2px 0 0; font-weight: 750; line-height: 1.3; }
+.cast-actor { text-align: left; min-width: 0; }
+.cast-panel > .cast-actor { justify-content: center; }
+.cast-actor strong { color: #3a254a; display: block; }
+.cast-clock {
+  margin: 15px auto 5px;
+  width: min(100%, 180px); display: grid; justify-items: center; padding: 15px;
+  border-radius: 20px; color: #fff; background: linear-gradient(145deg,#7954bc,#4d2e83);
+  box-shadow: inset 0 2px 2px #fff3, 0 4px 0 #3f265f;
+}
+.cast-clock b, .cast-earned { font: 400 clamp(2.5rem,10vw,3.8rem)/1.07 var(--display); }
+.cast-clock span { font-weight: 850; }
+.cast-earned { margin: 18px 0 8px; color: #6b3aa6; }
+.cast-ballot, .cast-checklist, .cast-totals, .cast-standings { display: grid; gap: 9px; margin-block: 15px; }
+.cast-ballot-option, .cast-check, .cast-tally, .cast-standing {
+  border-radius: 14px; border: 1px solid #dcd1e7; padding: 9px 12px; background: #fbf8ff;
+}
+.cast-ballot-option { width: 100%; color: #402451; box-shadow: 0 2px 0 #d9cbe7; }
+.cast-ballot-option[aria-pressed=true] { border-color: #7440a5; outline: 2px solid #7440a5; background: #efe2fc; }
+.cast-check { display: flex; gap: 10px; align-items: center; font-weight: 800; text-align: left; min-height: 47px; cursor:pointer; }
+.cast-check input { width: 20px; height: 20px; flex: 0 0 20px; accent-color: #7643a7; }
+.cast-tally, .cast-standing { text-align: left; }
+.cast-standing .cast-player, .cast-tally .cast-actor { flex: 1; }
+.cast-tally > span, .cast-standing > b { font-size: .87rem; }
+.cast-tally > b { color: #6f369a; }
+.cast-tally .cast-portrait { width: 40px; }
+.cast-rules { padding-left: 1.35rem; }
+.cast-rules li + li { margin-top: 12px; }
+@media (max-width: 380px) {
+  .cast-panel { padding-inline: 12px; }
+  .cast-role { gap: 9px; padding: 10px; }
+  .cast-role .cast-portrait { width: 68px; }
+  .cast-mission { padding: 11px; gap: 9px; }
+  .cast-tally { padding-inline: 8px; gap: 6px; }
+}

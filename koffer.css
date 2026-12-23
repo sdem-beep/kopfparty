@@ -1,0 +1,23 @@
+.kpcase .kpcase-panel{max-width:530px;text-align:center;padding:clamp(18px,4vw,36px);color:#32234f}
+.kpcase .panel-top{margin-bottom:14px;text-align:start}
+.kpcase .eyebrow{overflow-wrap:anywhere}
+.kpcase .kpcase-icon{display:inline-grid;place-items:center;width:75px;height:75px;border-radius:22px;background:linear-gradient(145deg,#fff1ad,#fbb862);box-shadow:inset 0 2px 3px #fff9,0 5px 0 #c5945c,0 9px 16px #84562436;font-size:40px;margin:6px auto 15px}
+.kpcase h1{margin:.25em 0;overflow-wrap:anywhere}
+.kpcase p{line-height:1.55}
+.kpcase-word{border:2px solid #e2bc73;background:linear-gradient(145deg,#fff9dc,#ffeaa7);box-shadow:0 4px 0 #d9b677;border-radius:18px;margin:15px 0;padding:16px 10px;font-size:clamp(1.4rem,5vw,2.4rem);font-weight:1000;overflow-wrap:anywhere}
+.kpcase-person{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px auto;font-size:1.18rem;overflow-wrap:anywhere}
+.kpcase-person strong{min-width:0}
+.kpcase-person .kp-avatar{flex-shrink:0;width:54px;height:54px}
+.kpcase-actions{display:grid;gap:11px;margin:18px auto 3px}
+.kpcase-option,.kpcase-check,.kpcase-recap summary{min-height:44px;font:inherit;font-weight:900;cursor:pointer}
+.kpcase-option{width:100%;border:2px solid #c2accf;background:linear-gradient(#fff,#f8f1ff);border-radius:14px;box-shadow:0 3px 0 #b5a0be;color:#463056;overflow-wrap:anywhere;padding:10px}
+.kpcase-check,.kpcase-recap summary{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border:1px solid #ccb4db;color:#563468;background:#f8f0fc;border-radius:12px}
+.kpcase-list{text-align:start;padding-inline-start:2.4em;background:#faf6ff;border-radius:13px;margin:12px 0;padding-block:10px;color:#422854}
+.kpcase-list li{padding:3px 10px 3px 0;overflow-wrap:anywhere;font-weight:800}
+.kpcase-result{font-weight:900;color:#635176}
+.kpcase-ranking{display:grid;gap:7px;margin:15px 0}
+.kpcase-ranking>div{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 12px;border-radius:13px;background:#f6effc;text-align:start}
+.kpcase-ranking .kp-avatar{width:40px;height:40px}
+.kpcase-ranking strong{overflow-wrap:anywhere}
+.kpcase-recap h2{font-size:1.2rem;margin:16px 0 2px}
+.kpcase-rules p{margin:0 0 10px;line-height:1.5}

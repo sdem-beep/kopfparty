@@ -372,6 +372,18 @@ window.KopfCharacters = (() => {
     return `<span class="kp-avatar ${extraClass}" role="img" aria-label="${escape(tr('Figur für Spieler ','Oyuncu karakteri ','Character for player ') + (i + 1) + ': ' + name)}">${portrait(profile)}</span>`;
   }
 
+  function renderProfile(value) {
+    const profile = normalize(value, 0);
+    return `<span class="kp-avatar" role="img" aria-label="${escape(characterName(profile))}">${portrait(profile)}</span>`;
+  }
+
+  function monsterInfo(id) {
+    const monster = monsters.find(row => row[0] === id);
+    if (!monster) return null;
+    const name = label(monster);
+    return {name, html: `<span class="kp-avatar" role="img" aria-label="${escape(name)}">${monsterPortrait(id)}</span>`};
+  }
+
   function choice(field, row, draft, extra = '') {
     return `<button type="button" class="kp-char-choice ${extra}" data-char-field="${field}" data-char-value="${escape(row[0])}" aria-pressed="${draft[field] === row[0]}">${escape(label(row))}</button>`;
   }
@@ -541,5 +553,5 @@ window.KopfCharacters = (() => {
     return true;
   }
 
-  return {render, open, get, set};
+  return {render, renderProfile, monsterInfo, open, get, set};
 })();
