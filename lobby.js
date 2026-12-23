@@ -1,0 +1,405 @@
+'use strict';
+
+(() => {
+  const validTypes=['classic','impostor','wordtrap','draw','blitz'];
+  const saved=read('setup.v2',{}) || {};
+  const between=(v,a,b,f)=>Number.isInteger(v)&&v>=a&&v<=b?v:f;
+  cfg.players=between(saved.players,2,12,2);
+  cfg.seconds=[0,30,45,60,90,120].includes(saved.seconds)?saved.seconds:60;
+  cfg.rounds=between(saved.rounds,1,5,1);
+  cfg.mode=['tips','yes','mime'].includes(saved.mode)?saved.mode:'tips';
+  cfg.teamMode=saved.teamMode===true;
+  cfg.names=Array.from({length:12},(_,i)=>typeof saved.names?.[i]==='string'?saved.names[i].slice(0,18):'');
+  cfg.nameSets={people:Array.isArray(saved.nameSets?.people)?saved.nameSets.people.slice(0,12):cfg.names.slice(),
+    teams:Array.isArray(saved.nameSets?.teams)?saved.nameSets.teams.slice(0,12):Array(12).fill('')};
+  gameType=validTypes.includes(saved.gameType)?saved.gameType:'classic';
+  if(gameType==='impostor') cfg.teamMode=false;
+  playerCountChosen=Boolean(saved.players);
+  let tab='popular', search='', region='all', limit=30, pendingPack=null;
+  const typeNames=()=>({
+    classic:classicTitle(),impostor:impostorTitle(),wordtrap:T('Wörterfallen','Yasak Kelimeler','Word traps'),
+    draw:T('Zeichnen & Raten','Çiz ve Tahmin Et','Draw & guess'),blitz:T('Blitzkette','Hızlı Zincir','Quick chain')
+  });
+  const typeDescriptions=()=>({
+    classic:T('Handy an die Stirn. Gemeinsam raten.','Telefon alnında. Birlikte tahmin et.','Phone to forehead. Guess together.'),
+    impostor:T('Geheimes Wort. Eine Person blufft.','Gizli kelime. Biri blöf yapıyor.','A secret word. Someone is bluffing.'),
+    wordtrap:T('Erklären. Drei Wörter sind verboten.','Anlat. Üç kelime yasak.','Give clues. Three words are forbidden.'),
+    draw:T('Ein Begriff. Eine Zeichnung. Eure Ideen.','Bir kelime. Bir çizim. Sizin fikirleriniz.','One word. One drawing. Your ideas.'),
+    blitz:T('Ein Thema. Fünf Sekunden. Du bist dran.','Bir konu. Beş saniye. Sıra sende.','One topic. Five seconds. Your turn.')
+  });
+  const typeIcons={classic:'🤔',impostor:'🎭',wordtrap:'🤫',draw:'🎨',blitz:'⚡'};
+  const regionLabels=()=>({
+    all:T('Alle Regionen','Tüm bölgeler','All regions'),europe:T('Europa','Avrupa','Europe'),
+    mena:T('Nordafrika & Naher Osten','Kuzey Afrika ve Orta Doğu','North Africa & Middle East'),
+    asia:T('Asien','Asya','Asia'),africa:T('Afrika','Afrika','Africa'),
+    americas:T('Amerika','Amerika','Americas'),oceania:T('Ozeanien','Okyanusya','Oceania')
+  });
+  const norm=s=>String(s).toLocaleLowerCase(lang).normalize('NFD').replace(/\p{M}/gu,'');
+  const presetKey=()=> 'mixes.v2.'+lang;
+  const groups=()=>cfg.teamMode?T('Teams','Takımlar','Teams'):T('Personen','Kişiler','Players');
+  const label=i=>cfg.teamMode?T('Team ','Takım ','Team ')+(i+1):playerName(i);
+
+  function persist(){
+    cfg.nameSets[cfg.teamMode?'teams':'people']=cfg.names.slice();
+    save('setup.v2',{players:cfg.players,seconds:cfg.seconds,rounds:cfg.rounds,mode:cfg.mode,names:cfg.names,
+      nameSets:cfg.nameSets,teamMode:cfg.teamMode,gameType});
+    save('selection.v2.'+lang,[...selected]);
+  }
+  function allSelectable(){
+    return gameType==='wordtrap'
+      ? tiles.filter(d=>d.section==='wordtrap')
+      : tiles.filter(d=>d.section!=='wordtrap');
+  }
+  function ensureSelection(){
+    const available=allSelectable();
+    for(const id of selected) if(!available.some(d=>d.id===id)) selected.delete(id);
+    if(!selected.size) {
+      if(gameType==='wordtrap') available.forEach(d=>selected.add(d.id));
+      else selected.add('mix');
+    }
+  }
+  languageData();
+  const savedSelection=read('selection.v2.'+lang,[]);
+  if(Array.isArray(savedSelection)&&savedSelection.length){
+    selected.clear();savedSelection.filter(id=>typeof id==='string').forEach(id=>selected.add(id));
+  }
+  ensureSelection();
+
+  gameSwitch=function(){
+    const descriptions=typeDescriptions();
+    return `<div class="kp-mode-grid" role="group" aria-label="${T('Spiel wählen','Oyun seç','Choose a game')}">${validTypes.map(id=>`
+      <button class="kp-mode" data-a="gameType" data-type="${id}" aria-pressed="${gameType===id}">
+        <span class="kp-mode-icon" aria-hidden="true">${typeIcons[id]}</span>
+        <span><strong>${typeNames()[id]}</strong><small>${descriptions[id]}</small></span>
+        <span class="kp-mode-tick" aria-hidden="true">${ic('check')}</span>
+      </button>`).join('')}</div>`;
+  };
+  chooseGame=function(type){
+    if(page!=='home'||!validTypes.includes(type)||type===gameType)return;
+    gameType=type;
+    if(type==='impostor'&&cfg.teamMode) setGrouping(false,false);
+    if(!playerCountChosen) cfg.players=type==='impostor'?3:2;
+    tab='popular';search='';region='all';limit=30;
+    ensureSelection();persist();home(false);
+    document.querySelector(`[data-type="${type}"]`)?.focus({preventScroll:true});
+  };
+
+  function isCustom(d){return d.id==='own'||d.id.startsWith('custom-');}
+  function topicList(){
+    let list=allSelectable();
+    const q=norm(search.trim());
+    if(gameType!=='wordtrap'&&!q){
+      if(tab==='countries') list=list.filter(d=>d.section==='countries');
+      else if(tab==='fans') list=list.filter(d=>d.section==='popculture'||['fairy','film','games','retro'].includes(d.id));
+      else if(tab==='own') list=list.filter(isCustom);
+      else list=list.filter(d=>!d.section&&!isCustom(d)||d.id==='own');
+    }
+    if(tab==='countries'&&region!=='all') list=list.filter(d=>d.region===region);
+    if(q)list=list.filter(d=>norm(d.title+' '+(Array.isArray(d.searchNames)?d.searchNames.join(' '):(d.searchNames||''))).includes(q));
+    return list;
+  }
+  function topicBody(){
+    const list=topicList();
+    const shown=list.slice(0,limit);
+    const total=gameType==='wordtrap'?T('Geprüfte Karten mit drei verbotenen Wörtern.','Üç yasak kelimeli hazır kartlar.','Prepared cards with three forbidden words.'):
+      tab==='countries'?T('Wähle die Länder, die eure Runde kennt. Begriffe können in mehreren Ländern vorkommen.','Grubunuzun bildiği ülkeleri seçin. Bazı kelimeler birden fazla ülkede bulunabilir.','Choose countries your group knows. Some words belong to more than one country.'):
+      tab==='own'?T('Eure Insider, Lieblingsfiguren und selbst erstellten Themen.','Şakalarınız, sevdiğiniz karakterler ve kendi konularınız.','Your inside jokes, favourite characters and personal topics.'):
+      T('Mehrere Themen antippen und kombinieren.','Birden fazla konuya dokunup birleştirin.','Tap several topics to combine them.');
+    return `<p class="kp-topic-note">${total}</p><div class="grid kp-topic-grid">${shown.map(tile).join('')}</div>
+      ${!list.length?`<div class="kp-empty">${T('Kein passendes Thema gefunden.','Uygun konu bulunamadı.','No matching topics found.')}
+        ${tab==='own'?button('createTopic',T('Eigenes Thema erstellen','Konu oluştur','Create a topic'),'btn secondary','plus'):''}</div>`:''}
+      ${list.length>limit?`<div class="kp-more">${button('topicMore',T('Weitere '+(list.length-limit)+' anzeigen',(list.length-limit)+' konu daha göster','Show '+(list.length-limit)+' more'),'ghost','plus')}</div>`:''}`;
+  }
+  function selectionBar(){
+    const ids=[...selected];
+    const chosen=allSelectable().filter(d=>selected.has(d.id));
+    const text=chosen.map(d=>d.title).join(', ');
+    return `<div class="kp-selection"><div><strong>${gameType==='wordtrap'?T('Eure Wörterfallen','Yasak kelimeleriniz','Your word traps'):T('Eure Mischung','Seçiminiz','Your mix')}</strong>
+      <span title="${esc(text)}">${esc(text.length>100?text.slice(0,97)+'…':text)} · ${count(pool().length)}</span></div>
+      <button data-a="resetMix" class="kp-small-btn">${T('Zurücksetzen','Sıfırla','Reset')}</button></div>`;
+  }
+  function presetsBar(){
+    const presets=read(presetKey(),[]);
+    if(!Array.isArray(presets)||!presets.length)return '';
+    return `<div class="kp-saved"><span>${T('Gespeichert','Kayıtlı','Saved')}</span>${presets.slice(0,10).map(p=>`
+      <button class="kp-chip" data-a="loadMix" data-id="${esc(p.id)}">${esc(p.title)}</button>`).join('')}</div>`;
+  }
+  function refreshTopics(){
+    const el=$('#kp-topics');if(el)el.innerHTML=topicBody();
+    const selection=$('#kp-selection');if(selection)selection.innerHTML=selectionBar();
+    const presets=$('#kp-presets');if(presets)presets.innerHTML=presetsBar();
+    syncDock();
+  }
+  home=function(scroll=true){
+    window.KopfPartyModes?.stop();
+    document.title='Kopfparty · '+typeNames()[gameType];
+    ensureSelection();
+    const title=typeNames()[gameType];
+    const regionOptions=regionLabels();
+    show(`<header class="top kp-top"><a class="brand" href="${esc(location.pathname)}" aria-label="Kopfparty"><img src="assets/logo.webp" alt="">Kopfparty</a>
+      <nav class="tools" aria-label="${T('Spielmenü','Oyun menüsü','Game menu')}">${langSwitch()}${soundBtn()}${round('share','share',T('Teilen','Paylaş','Share'))}${round('help','help',T('Spielregeln','Oyun kuralları','Rules'))}</nav></header>
+      <main class="wrap home kp-home">
+        <section class="kp-intro"><img src="assets/pink.webp" alt=""><div><p class="kp-kicker">${T('Ein Handy. Alle spielen mit.','Tek telefon. Herkes katılır.','One phone. Everyone plays.')}</p>
+          <h1>${T('Deine Runde.','Senin grubun.','Your people.')}<br><em>${T('Deine Party.','Senin partin.','Your party.')}</em></h1>
+          <p>2–12 ${T('Personen','kişi','players')} · ${T('Eigene Charaktere','Kendi karakterlerin','Custom characters')} · DE / TR / EN</p></div><img src="assets/mint.webp" alt=""></section>
+        <nav class="kp-steps" aria-label="${T('So startet ihr','Başlangıç adımları','Get started')}">
+          <button data-a="scrollGames"><b>1</b>${T('Spiel','Oyun','Game')}</button>
+          <button data-a="scrollTopics"><b>2</b>${T('Themen','Konular','Topics')}</button>
+          <button data-a="setup"><b>3</b>${T('Eure Runde','Grubunuz','Your group')}</button>
+        </nav>
+        <div id="kp-resume"></div>
+        <section id="kp-games"><div class="kp-section-head"><div><span class="kp-kicker">${T('SCHRITT 1','ADIM 1','STEP 1')}</span><h2>${T('Worauf habt ihr Lust?','Ne oynamak istersiniz?','What shall we play?')}</h2></div></div>${gameSwitch()}</section>
+        <section class="kp-topics-section" id="kp-choose-topics">
+          <div class="kp-section-head"><div><span class="kp-kicker">${T('SCHRITT 2','ADIM 2','STEP 2')}</span><h2>${T('Eure Themenwelt','Konu dünyanız','Your world of topics')}</h2></div>
+            <button class="ghost" data-a="libraryTools">${ic('settings')}${T('Meine Pakete','Paketlerim','My packs')}</button></div>
+          ${gameType==='wordtrap'?`<p class="kp-topic-note">${T('Wörterfallen nutzt eigene vorbereitete Karten. Einzelne Wörter kannst du im Editor ausblenden.','Yasak Kelimeler hazır kartlar kullanır. Düzenleyicide kelimeleri gizleyebilirsin.','Word traps uses prepared cards. You can hide individual words in the editor.')}</p>`:
+            `<div class="kp-topic-tabs" role="group" aria-label="${T('Themenbereiche','Konu alanları','Topic groups')}">${[
+              ['popular',T('Beliebt','Popüler','Popular')],['countries',T('Länder & Kulturen','Ülkeler ve Kültürler','Countries & cultures')],
+              ['fans',T('Anime, Film & Gaming','Anime, Film ve Oyun','Anime, film & gaming')],['own',T('Eigene','Kendi konularım','Custom')]
+              ].map(([id,t])=>`<button data-a="topicTab" data-tab="${id}" aria-pressed="${tab===id}">${t}</button>`).join('')}</div>`}
+          <div class="kp-find"><label class="kp-search"><span aria-hidden="true">⌕</span><input id="kp-topic-search" type="search" value="${esc(search)}" autocomplete="off" placeholder="${T('Thema oder Land suchen …','Konu veya ülke ara …','Search topics or countries …')}" aria-label="${T('Themen durchsuchen','Konuları ara','Search topics')}"></label>
+          ${tab==='countries'?`<select id="kp-region" aria-label="${T('Region','Bölge','Region')}">${Object.entries(regionOptions).map(([id,t])=>`<option value="${id}" ${region===id?'selected':''}>${t}</option>`).join('')}</select>`:''}</div>
+          <div id="kp-selection">${selectionBar()}</div><div id="kp-presets">${presetsBar()}</div>
+          <div id="kp-topics">${topicBody()}</div>
+          <div class="kp-topic-actions">${button('saveMix',T('Mischung speichern','Seçimi kaydet','Save mix'),'ghost','check')}
+            ${button('manage',T('Wörter & Ausschlüsse','Kelimeler ve filtreler','Words & exclusions'),'ghost','pencil')}
+            ${gameType==='wordtrap'?'':button('createTopic',T('Eigenes Thema','Kendi konum','Custom topic'),'ghost','plus')}</div>
+        </section>
+        <div class="kp-footnote"><span id="kp-offline-state">${T('Ohne Konto · Spielt am selben Handy','Hesap gerekmez · Aynı telefonda oynayın','No account · Play on the same phone')}</span>
+          <button class="kp-small-btn" data-a="appInfo">${T('App & Speicherung','Uygulama ve kayıt','App & storage')}</button></div>
+      </main><footer class="dock"><div class="wrap dock-in"><button class="config" data-a="setup" aria-label="${T('Personen und Einstellungen','Kişiler ve ayarlar','Players and settings')}">${dockSettings()}</button>
+        ${button('setup',T('Weiter zur Runde','Gruba devam','Set up group'),'btn','play')}</div></footer>`,'home',false,scroll);
+    window.KopfSession?.renderResume();
+    window.KopfApp?.refreshStatus();
+  };
+  dockSettings=function(){
+    return `<span>${ic('users')}${cfg.players} ${groups()} ${ic('down','mini')}</span><span>${typeIcons[gameType]} ${typeNames()[gameType]}</span>${ic('settings','cog')}`;
+  };
+  syncDock=function(){const el=$('.config');if(page==='home'&&el)el.innerHTML=dockSettings();};
+  pick=function(id){
+    if(!allSelectable().some(d=>d.id===id))return;
+    if(id==='own'&&!savedOwnWords().length)return editOwn();
+    if(id==='mix'){selected.clear();selected.add('mix');}
+    else if(selected.has(id)){selected.delete(id);if(!selected.size&&gameType!=='wordtrap')selected.add('mix');}
+    else{selected.delete('mix');selected.add(id);}
+    persist();
+    document.querySelectorAll('.tile').forEach(el=>el.setAttribute('aria-pressed',String(selected.has(el.dataset.id))));
+    const el=$('#kp-selection');if(el)el.innerHTML=selectionBar();
+    syncDock();
+  };
+  pool=function(){
+    if(gameType==='wordtrap'){
+      const bank=window.KopfPartyModes?.getCards(lang)||[];
+      const visible=new Map(activeDecks.filter(d=>d.section==='wordtrap'&&selected.has(d.id)).map(d=>[d.id,new Set(d.words.map(keyOf))]));
+      return bank.filter(c=>visible.get(c.id||'trap_all')?.has(keyOf(c.word)));
+    }
+    const source=selected.has('mix')?KopfEditor.mixDecks():[...activeDecks,own].filter(d=>selected.has(d.id));
+    const map=new Map();
+    for(const d of source)if(d.section!=='wordtrap')for(const word of d.words)if(!map.has(keyOf(word)))map.set(keyOf(word),{word,id:d.id,title:d.title});
+    return [...map.values()];
+  };
+  names=function(){
+    return Array.from({length:cfg.players},(_,i)=>`<div class="kp-player-row">
+      <button type="button" class="kp-character-button" data-a="character" data-i="${i}" aria-label="${T('Charakter für ','Karakter seç: ','Choose character for ')+esc(label(i))}">${av(i)}<span>${T('Ändern','Değiştir','Edit')}</span></button>
+      <label class="kp-name-label"><span>${esc(label(i))}</span><input data-name="${i}" maxlength="18" autocomplete="off" placeholder="${esc(label(i))}" value="${esc(cfg.names[i]||'')}"></label></div>`).join('');
+  };
+  function groupCount(){
+    return `<div class="kp-count-control"><button data-a="countDown" aria-label="${T('Weniger','Azalt','Fewer')}" ${cfg.players<=2?'disabled':''}>−</button><strong>${cfg.players}<small>${groups()}</small></strong><button data-a="countUp" aria-label="${T('Mehr','Artır','More')}" ${cfg.players>=12?'disabled':''}>+</button></div>`;
+  }
+  setup=function(){
+    toast('');persist();ensureSelection();
+    const cards=pool();
+    if(!cards.length)return dialog(T('Noch keine Begriffe','Henüz kelime yok','No words selected'),`<p>${T('Wähle ein Thema oder aktiviere ausgeblendete Wörter.','Bir konu seç veya gizli kelimeleri etkinleştir.','Choose a topic or enable hidden words.')}</p>`,button('close',T('Themen wählen','Konu seç','Choose topics'),'btn full'));
+    const timing=gameType==='impostor'?`<p class="callout" id="impModeHint">${impRuleText()}</p>`:
+      `<div class="kp-defaults">${gameType==='blitz'?T('5 Sekunden je Antwort','Her cevap için 5 saniye','5 seconds per answer'):timeLabel()} · ${roundCount()}</div>`;
+    const advanced=gameType==='impostor'?'':`
+      <details class="kp-advanced"><summary>${ic('settings')}${T('Weitere Einstellungen','Diğer ayarlar','More settings')}</summary>
+      ${gameType!=='blitz'?`<div id="secondsLabel" class="field">${T('Zeit pro Zug','Sıra başına süre','Time per turn')}</div>${options('seconds',[30,45,60,90,120,0],[30,45,60,90,120,T('Ohne','Süresiz','Off')])}`:''}
+      <div id="roundsLabel" class="field">${T('Runden','Turlar','Rounds')}</div>${options('rounds',[1,2,3,4,5])}
+      ${gameType==='classic'?`<div id="modeLabel" class="field">${T('Hinweise geben','İpucu verme','Give clues')}</div>${options('mode',Object.keys(modes),Object.values(modes).map(m=>m[0]))}<p id="modeHint" class="sub">${modes[cfg.mode][1]}</p>
+      ${switcher('tilt',T('Handy kippen','Telefonu eğ','Tilt phone'),T('Die Bildschirmtasten funktionieren zusätzlich.','Ekran düğmeleri de kullanılabilir.','You can also use the screen buttons.'))}`:''}
+      ${switcher('sound',T('Spieltöne','Oyun sesleri','Game sounds'),T('Countdown und Rückmeldungen.','Geri sayım ve bildirimler.','Countdown and feedback sounds.'))}</details>`;
+    dialog(T('Eure Runde','Grubunuz','Your group'),`<p class="kp-setup-game">${typeIcons[gameType]} ${typeNames()[gameType]} · ${count(cards.length)}</p>
+      ${gameType!=='impostor'?`<div class="kp-grouping" role="group" aria-label="${T('Einzeln oder Teams','Kişiler veya takımlar','Players or teams')}"><button data-a="groupPeople" aria-pressed="${!cfg.teamMode}">${T('Personen','Kişiler','Players')}</button><button data-a="groupTeams" aria-pressed="${cfg.teamMode}">${T('Teams','Takımlar','Teams')}</button></div>`:''}
+      ${groupCount()}<p class="sub center">${T('Tippe auf eine Figur, um deinen Charakter zu gestalten.','Karakterini tasarlamak için bir figüre dokun.','Tap a character to make it your own.')}</p>
+      <div class="names kp-roster">${names()}</div>
+      ${cfg.teamMode?`<p class="sub">${T('Ein Feld pro Team. Innerhalb des Teams wechselt ihr euch ab.','Her takım için bir alan. Takım içinde sırayla oynayın.','One entry per team. Take turns within your team.')}</p>`:''}
+      ${timing}${advanced}`,button('new',gameType==='impostor'?T('Rollen verteilen','Rolleri dağıt','Deal roles'):T('Los geht’s','Başlayalım','Let’s play'),'btn full','play'));
+  };
+  updateOption=function(b){
+    const k=b.dataset.key;
+    if(!['players','seconds','rounds','mode'].includes(k))return;
+    cfg[k]=k==='mode'?b.dataset.v:Number(b.dataset.v);
+    b.parentElement.querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',String(e===b)));
+    if(k==='players'){$('.names').innerHTML=names();playerCountChosen=true;}
+    if(k==='mode'&&$('#modeHint'))$('#modeHint').textContent=modes[cfg.mode][1];
+    if($('.kp-defaults'))$('.kp-defaults').textContent=(gameType==='blitz'?T('5 Sekunden je Antwort','Her cevap için 5 saniye','5 seconds per answer'):timeLabel())+' · '+roundCount();
+    persist();syncDock();
+  };
+  switchLanguage=function(next){
+    if(page!=='home'||!['de','tr','en'].includes(next)||next===lang)return;
+    persist();lang=next;save('language',lang);languageData();selected.clear();
+    const stored=read('selection.v2.'+lang,[]);
+    if(Array.isArray(stored))stored.filter(id=>typeof id==='string').forEach(id=>selected.add(id));
+    ensureSelection();persist();toast('');
+    const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
+    search='';home(false);
+  };
+  const oldHelp=help;
+  help=function(){
+    if(['wordtrap','draw','blitz'].includes(gameType))return window.KopfPartyModes.help(gameType);
+    oldHelp();
+  };
+  function setGrouping(teams,render=true){
+    cfg.nameSets[cfg.teamMode?'teams':'people']=cfg.names.slice();
+    cfg.teamMode=teams;
+    cfg.names=Array.from({length:12},(_,i)=>String(cfg.nameSets[teams?'teams':'people']?.[i]||'').slice(0,18));
+    persist();if(render)setup();
+  }
+  function start(){
+    if(!pool().length)return setup();
+    persist();window.KopfSession?.clear();window.KopfPartyModes?.stop();
+    if(gameType==='impostor')startImpostor(cfg.names.slice(0,cfg.players),pool());
+    else if(gameType==='classic')startGame();
+    else{
+      close();stopClock();sleep();unlockAudio();game=null;
+      window.KopfPartyModes.start(gameType,cfg.names.slice(0,cfg.players).map((n,i)=>n.trim()||label(i)),pool(),{...cfg,language:lang});
+    }
+  }
+  function saveMixDialog(){
+    const presets=read(presetKey(),[]);
+    dialog(T('Mischung speichern','Seçimi kaydet','Save mix'),`<p>${T('Themen, Spielart und Regeln für den nächsten Abend merken.','Konuları, oyun türünü ve kuralları bir sonraki oyun için kaydet.','Save topics, game and rules for your next game night.')}</p>
+      <input id="kp-mix-name" class="linkbox" maxlength="40" placeholder="${T('Zum Beispiel: Unser Anime-Abend','Örneğin: Anime gecemiz','For example: Our anime night')}" aria-label="${T('Name der Mischung','Seçim adı','Mix name')}">
+      ${Array.isArray(presets)&&presets.length?`<div class="kp-preset-list">${presets.map(p=>`<div><span>${esc(p.title)}</span><button data-a="deleteMix" data-id="${esc(p.id)}" class="textbtn" aria-label="${T('Löschen: ','Sil: ','Delete: ')+esc(p.title)}">${ic('x')}</button></div>`).join('')}</div>`:''}`,button('confirmMix',T('Speichern','Kaydet','Save'),'btn full','check'));
+    $('#kp-mix-name').focus();
+  }
+  function saveMix(){
+    const title=$('#kp-mix-name').value.trim().slice(0,40);
+    if(!title){$('#kp-mix-name').focus();return;}
+    const stored=read(presetKey(),[]),presets=Array.isArray(stored)?stored:[];
+    const same=presets.find(p=>p.title===title);
+    const record={id:same?.id||Date.now().toString(36),title,selected:[...selected],gameType,
+      seconds:cfg.seconds,rounds:cfg.rounds,mode:cfg.mode,teamMode:cfg.teamMode};
+    save(presetKey(),[...presets.filter(p=>p.id!==record.id),record].slice(-10));close();home(false);
+    toast(T('Mischung gespeichert.','Seçim kaydedildi.','Mix saved.'));
+  }
+  function loadMix(id){
+    const p=(read(presetKey(),[])||[]).find(x=>x.id===id);if(!p)return;
+    gameType=validTypes.includes(p.gameType)?p.gameType:'classic';
+    cfg.seconds=[0,30,45,60,90,120].includes(p.seconds)?p.seconds:60;cfg.rounds=between(p.rounds,1,5,1);
+    cfg.mode=['tips','yes','mime'].includes(p.mode)?p.mode:'tips';
+    setGrouping(gameType!=='impostor'&&p.teamMode===true,false);
+    selected.clear();(Array.isArray(p.selected)?p.selected:[]).forEach(id=>selected.add(id));
+    ensureSelection();persist();home(false);
+    toast(T('Mischung geladen.','Seçim yüklendi.','Mix loaded.'));
+  }
+  function toolsDialog(){
+    dialog(T('Meine Themenpakete','Konu paketlerim','My topic packs'),`<p>${T('Eigene Kategorien und ergänzte Wörter mitnehmen oder an Freunde weitergeben.','Kendi kategorilerini ve eklediğin kelimeleri taşı veya arkadaşlarınla paylaş.','Back up or share your custom topics and added words.')}</p>
+      <div class="stack kp-tools">${button('manage',T('Wörter bearbeiten & ausblenden','Kelimeleri düzenle ve gizle','Edit & hide words'),'btn secondary','pencil')}
+      ${button('createTopic',T('Neues Thema erstellen','Yeni konu oluştur','Create a topic'),'btn secondary','plus')}
+      ${button('exportPack',T('Paket als Datei speichern','Paketi dosya olarak kaydet','Save pack as a file'),'btn secondary')}
+      ${button('sharePack',T('Paket als Link teilen','Paketi bağlantıyla paylaş','Share pack as a link'),'btn secondary','share')}
+      <label class="btn secondary kp-file-label">${T('Paket importieren','Paket içe aktar','Import a pack')}<input id="kp-import" type="file" accept=".json,application/json" class="sr"></label></div>
+      <p class="sub">${T('Namen, Charaktere und Punktestände werden nicht mitgesendet.','İsimler, karakterler ve puanlar paylaşılmaz.','Player names, characters and scores are not included.')}</p>`);
+  }
+  function currentPack(){
+    return {...KopfEditor.exportPack(),selection:[...selected]};
+  }
+  function downloadPack(){
+    const blob=new Blob([JSON.stringify(currentPack(),null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Kopfparty-Themenpaket-'+lang+'.json';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    toast(T('Paketdatei erstellt.','Paket dosyası oluşturuldu.','Pack file created.'));
+  }
+  async function sharePack(){
+    const bytes=new TextEncoder().encode(JSON.stringify(currentPack()));
+    let binary='';for(const b of bytes)binary+=String.fromCharCode(b);
+    const encoded=btoa(binary).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+    if(encoded.length>10000){
+      downloadPack();return toast(T('Für dieses große Paket wurde eine Datei erstellt. Teile sie über dein Handy.','Bu büyük paket için dosya oluşturuldu. Telefonundan paylaşabilirsin.','This large pack was saved as a file. Share it from your device.'));
+    }
+    const url=link()+'#pack='+encoded;
+    dialog(T('Euer Paket teilen','Paketinizi paylaşın','Share your pack'),`<p>${T('Wer diesen Link öffnet, kann eure Wörter nach einer Vorschau übernehmen.','Bu bağlantıyı açan kişi kelimeleri önizlemeden sonra ekleyebilir.','Anyone with this link can preview and import your words.')}</p><input class="linkbox" id="kp-pack-link" readonly value="${esc(url)}" aria-label="${T('Paketlink','Paket bağlantısı','Pack link')}"><p class="sub">${T('Der Link enthält die geteilten Wörter. Gib ihn nur an die gewünschten Personen weiter.','Bağlantı paylaştığın kelimeleri içerir. Yalnızca istediğin kişilere gönder.','The link contains the shared words. Send it to the people you want to share with.')}</p>`,
+      `<div class="stack">${button('copyPack',T('Link kopieren','Bağlantıyı kopyala','Copy link'),'btn full','copy')}${navigator.share?button('nativePack',T('Teilen …','Paylaş …','Share …'),'btn secondary full','share'):''}</div>`);
+  }
+  function previewPack(raw){
+    const pack=KopfEditor.validatePack(raw);pendingPack=pack;
+    const words=Object.values(pack.additions).reduce((n,a)=>n+a.length,0)+pack.own.length;
+    dialog(T('Themenpaket übernehmen','Konu paketini ekle','Import topic pack'),`<p><strong>${pack.groups.length} ${T('eigene Themen','özel konu','custom topics')} · ${count(words)} · ${pack.language.toUpperCase()}</strong></p>
+      <ul class="kp-import-list">${pack.groups.slice(0,20).map(g=>`<li>${esc(g.icon)} ${esc(g.title)}</li>`).join('')}</ul>
+      <p>${T('Vorhandene Wörter bleiben erhalten. Doppelte Wörter werden zusammengeführt.','Mevcut kelimelerin korunur. Aynı kelimeler birleştirilir.','Existing words are kept. Duplicate entries are merged.')}</p>
+      <label class="kp-check"><input id="kp-import-filters" type="checkbox">${T('Auch Themenauswahl und Wortfilter übernehmen','Konu seçimini ve kelime filtrelerini de aktar','Also import topic selection and word filters')}</label>
+      ${pack.language!==lang?`<p class="sub">${T('Die Oberfläche wechselt für den Import auf','İçe aktarma için dil değişecek:','The app will switch to')} ${pack.language.toUpperCase()}.</p>`:''}`,button('confirmPack',T('Wörter hinzufügen','Kelimeleri ekle','Add words'),'btn full','plus'));
+  }
+  function confirmPack(){
+    if(!pendingPack)return;
+    const apply=$('#kp-import-filters').checked;
+    lang=pendingPack.language;save('language',lang);languageData();
+    const result=KopfEditor.importPack(pendingPack,apply);pendingPack=null;
+    languageData();if(apply&&result.selection.length){selected.clear();result.selection.forEach(id=>selected.add(id));}
+    ensureSelection();persist();close();home(false);
+    const updatedURL=new URL(location.href);updatedURL.searchParams.set('lang',lang);if(updatedURL.hash.startsWith('#pack='))updatedURL.hash='';history.replaceState(null,'',updatedURL);
+    toast(result.persisted?T('Paket übernommen.','Paket eklendi.','Pack imported.'):T('Für diese Sitzung übernommen; Browser konnte nicht dauerhaft speichern.','Bu oturum için eklendi; kalıcı kayıt yapılamadı.','Imported for this session; persistent storage was unavailable.'));
+  }
+  async function copyPack(){
+    const input=$('#kp-pack-link');if(!input)return;
+    try{await navigator.clipboard.writeText(input.value);toast(T('Paketlink kopiert.','Paket bağlantısı kopyalandı.','Pack link copied.'));}
+    catch{input.select();document.execCommand('copy');}
+  }
+  function showPackError(){
+    toast(T('Diese Datei ist kein gültiges Kopfparty-Paket oder ist zu groß.','Bu dosya geçerli bir Kopfparty paketi değil veya çok büyük.','This file is not a valid Kopfparty pack or is too large.'));
+  }
+  document.addEventListener('input',e=>{
+    if(e.target.matches('[data-name]')){cfg.names[+e.target.dataset.name]=e.target.value.slice(0,18);persist();}
+    if(e.target.id==='kp-topic-search'){search=e.target.value;limit=30;refreshTopics();}
+  });
+  document.addEventListener('change',async e=>{
+    if(e.target.id==='kp-region'){region=e.target.value;limit=30;refreshTopics();}
+    if(e.target.id==='kp-import'){
+      const file=e.target.files?.[0];if(!file)return;
+      if(file.size>700000)return showPackError();
+      try{previewPack(JSON.parse(await file.text()));}catch{showPackError();}
+    }
+  });
+  document.addEventListener('click',async e=>{
+    const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
+    const action=b.dataset.a;
+    if(action==='character'){
+      persist();return window.KopfCharacters.open(Number(b.dataset.i),()=>setup());
+    }
+    if(action==='countUp'||action==='countDown'){
+      cfg.players=Math.min(12,Math.max(2,cfg.players+(action==='countUp'?1:-1)));playerCountChosen=true;persist();setup();return;
+    }
+    if(action==='groupPeople')return setGrouping(false);
+    if(action==='groupTeams')return setGrouping(true);
+    if(action==='scrollGames')return $('#kp-games').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+    if(action==='scrollTopics')return $('#kp-choose-topics').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+    if(action==='topicTab'){tab=b.dataset.tab;search='';region='all';limit=30;home(false);$('#kp-choose-topics').scrollIntoView({block:'start'});return;}
+    if(action==='topicMore'){limit+=30;refreshTopics();return;}
+    if(action==='resetMix'){selected.clear();ensureSelection();persist();refreshTopics();return;}
+    if(action==='saveMix')return saveMixDialog();
+    if(action==='confirmMix')return saveMix();
+    if(action==='loadMix')return loadMix(b.dataset.id);
+    if(action==='deleteMix'){save(presetKey(),(read(presetKey(),[])||[]).filter(p=>p.id!==b.dataset.id));saveMixDialog();return;}
+    if(action==='libraryTools')return toolsDialog();
+    if(action==='exportPack')return downloadPack();
+    if(action==='sharePack')return sharePack();
+    if(action==='copyPack')return copyPack();
+    if(action==='confirmPack')return confirmPack();
+    if(action==='nativePack'){
+      try{await navigator.share({title:'Kopfparty',url:$('#kp-pack-link').value});}catch(err){if(err.name!=='AbortError')copyPack();}
+    }
+  });
+  window.KopfLobby={persist,start,refreshTopics,previewPack,ensureSelection,typeNames};
+  if(location.hash.startsWith('#pack=')){
+    setTimeout(()=>{
+      try{
+        const encoded=location.hash.slice(6);if(encoded.length>12000)throw new Error('size');
+        const binary=atob(encoded.replaceAll('-','+').replaceAll('_','/'));
+        const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+        previewPack(JSON.parse(new TextDecoder().decode(bytes)));
+      }catch{showPackError();}
+    },200);
+  }
+})();
+

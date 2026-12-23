@@ -11,7 +11,7 @@ const shuffled=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=M
 function startGame(replay=false){
  close();stopClock();unlockAudio();
  const cards=pool(),bag=replay&&game?game.bag:shuffled(cards);
- game={cards,bag,index:0,names:cfg.names.slice(0,cfg.players).map((n,i)=>n.trim()||playerName(i)),scores:Array(cfg.players).fill(0),history:[]};
+ game={cards,bag,index:0,names:cfg.names.slice(0,cfg.players).map((n,i)=>n.trim()||(cfg.teamMode?T('Team ','Takım ','Team ')+(i+1):playerName(i))),scores:Array(cfg.players).fill(0),history:[]};
  ready();
 }
 function draw(){
@@ -25,7 +25,7 @@ function draw(){
 function ready(){
  turn=[];activeCard=null;shownCard=null;remaining=cfg.seconds*1000;
  const name=nameAt(person()),tilt=cfg.tilt&&'DeviceOrientationEvent'in window&&tiltPermission!==false;
- show(`<main class="stage"><section class="panel ready"><div class="panel-top"><span class="eyebrow">${T('Runde '+roundNo()+' von '+cfg.rounds,'Tur '+roundNo()+' / '+cfg.rounds,'Round '+roundNo()+' of '+cfg.rounds)} · ${timeLabel()}</span>${round('quit','x',T('Spiel verlassen','Oyundan çık',"Leave game"),'close')}</div><img src="assets/mint.webp?v=3" alt=""><h1>${name}${T(', du bist dran!',', sıra sende!',", it’s your turn!")}</h1><p>${T('Starte den Countdown und halte das Handy quer an die Stirn. Die anderen schauen aufs Display.','Geri sayımı başlat. Telefonu yatay olarak alnına tut. Ekran diğer oyunculara baksın.',"Start the countdown and hold the phone sideways against your forehead, with the screen facing the other players.")}</p><div class="callout"><strong>${modes[cfg.mode][0]}</strong><p>${modes[cfg.mode][1]}</p></div><p class="hint">${tilt?T('Display zum Boden für „Richtig“, zur Decke für „Weiter“. Danach wieder aufrecht halten. Alternativ kann jemand tippen.','Doğru cevapta ekranı yere, pas geçmek için tavana çevir. Sonra telefonu tekrar dik tut. Başka biri ekrana da dokunabilir.',"Tilt the screen towards the floor for “Correct” or towards the ceiling to pass. Bring it upright again. Someone can also tap the buttons."):T('Die anderen tippen auf „Richtig“ oder „Weiter“.','Diğer oyuncular “Doğru” veya “Pas” düğmesine dokunsun.',"The other players tap “Correct” or “Pass”.")}</p>${button('begin',T('Ich bin bereit','Hazırım',"I’m ready"),'btn full','play')}${game.index?button('stand',T('Zwischenstand','Puan durumu',"Scoreboard"),'textbtn','trophy'):button('backSetup',T('Einstellungen ändern','Ayarları değiştir',"Change settings"),'textbtn','settings')}</section></main>`,'ready');
+ show(`<main class="stage"><section class="panel ready"><div class="panel-top"><span class="eyebrow">${T('Runde '+roundNo()+' von '+cfg.rounds,'Tur '+roundNo()+' / '+cfg.rounds,'Round '+roundNo()+' of '+cfg.rounds)} · ${timeLabel()}</span>${round('quit','x',T('Spiel verlassen','Oyundan çık',"Leave game"),'close')}</div><div class="kp-characters-in-play">${KopfCharacters.render(person(),'kp-avatar-large')}</div><h1>${name}${T(', du bist dran!',', sıra sende!',", it’s your turn!")}</h1><p>${T('Starte den Countdown und halte das Handy quer an die Stirn. Die anderen schauen aufs Display.','Geri sayımı başlat. Telefonu yatay olarak alnına tut. Ekran diğer oyunculara baksın.',"Start the countdown and hold the phone sideways against your forehead, with the screen facing the other players.")}</p><div class="callout"><strong>${modes[cfg.mode][0]}</strong><p>${modes[cfg.mode][1]}</p></div><p class="hint">${tilt?T('Display zum Boden für „Richtig“, zur Decke für „Weiter“. Danach wieder aufrecht halten. Alternativ kann jemand tippen.','Doğru cevapta ekranı yere, pas geçmek için tavana çevir. Sonra telefonu tekrar dik tut. Başka biri ekrana da dokunabilir.',"Tilt the screen towards the floor for “Correct” or towards the ceiling to pass. Bring it upright again. Someone can also tap the buttons."):T('Die anderen tippen auf „Richtig“ oder „Weiter“.','Diğer oyuncular “Doğru” veya “Pas” düğmesine dokunsun.',"The other players tap “Correct” or “Pass”.")}</p>${button('begin',T('Ich bin bereit','Hazırım',"I’m ready"),'btn full','play')}${game.index?button('stand',T('Zwischenstand','Puan durumu',"Scoreboard"),'textbtn','trophy'):button('backSetup',T('Einstellungen ändern','Ayarları değiştir',"Change settings"),'textbtn','settings')}</section></main>`,'ready');
 }
 async function wake(){const id=++wakeEpoch;try{const next=await navigator.wakeLock.request('screen');if(id!==wakeEpoch){await next.release();return}lock=next}catch{}}
 function sleep(){wakeEpoch++;if(lock)lock.release().catch(()=>{});lock=null}
@@ -60,7 +60,7 @@ function orientation(e){
 function guide(){let g=$('#guide');if(!g)return;const msg=seenSensor?(armed?T('Kippen aktiv · Boden = richtig · Decke = weiter','Eğerek oyna · Aşağı = doğru · Yukarı = pas',"Tilt down for correct · Tilt up to pass"):T('Handy wieder aufrecht halten · Tippen geht immer','Telefonu tekrar dik tut veya ekrana dokun',"Hold the phone upright again or tap a button")):T('Tippt auf „Weiter“ oder „Richtig“','“Pas” veya “Doğru” düğmesine dokunun',"Tap “Pass” or “Correct”");if(g.textContent!==msg)g.textContent=msg}
 function arena(){
  if(!activeCard)activeCard=draw();if(!activeCard)return finishTurn(T('Alle Begriffe gespielt','Tüm kelimeler oynandı!',"All words played!"));
- show(`<main class="arena"><div class="gamebar"><div>${round('pause','pause',T('Pause','Duraklat',"Pause"))}<span class="player">${nameAt(person())}</span></div><div class="clock" id="clock">${cfg.seconds||'∞'}</div><div><span id="score" aria-label="${T('Punkte','Puan',"Points")}">✓ ${tally(turn)}</span>${document.fullscreenEnabled?round('fullscreen','full',T('Vollbild umschalten','Tam ekranı aç veya kapat',"Toggle fullscreen")):''}${cfg.seconds?'':button('endTurn',T('Fertig','Bitir',"Done"),'ghost')}</div></div><div class="timebar" ${cfg.seconds?'':'hidden'}><i id="bar"></i></div><div class="word-area"><div id="tag" class="tag"></div><div class="wordbox"><div class="word" id="word" aria-live="polite"></div></div><div class="guide" id="guide"></div></div><div class="controls">${button('pass',T('Weiter','Pas',"Pass"),'btn red','skip')}${button('hit',T('Richtig','Doğru',"Correct"),'btn green','check')}</div><div id="flash" class="flash" hidden></div></main>`,'play',true);
+ show(`<main class="arena"><div class="gamebar"><div>${round('pause','pause',T('Pause','Duraklat',"Pause"))}${KopfCharacters.render(person(),'kp-avatar-small')}<span class="player">${nameAt(person())}</span></div><div class="clock" id="clock">${cfg.seconds||'∞'}</div><div><span id="score" aria-label="${T('Punkte','Puan',"Points")}">✓ ${tally(turn)}</span>${document.fullscreenEnabled?round('fullscreen','full',T('Vollbild umschalten','Tam ekranı aç veya kapat',"Toggle fullscreen")):''}${cfg.seconds?'':button('endTurn',T('Fertig','Bitir',"Done"),'ghost')}</div></div><div class="timebar" ${cfg.seconds?'':'hidden'}><i id="bar"></i></div><div class="word-area"><div id="tag" class="tag"></div><div class="wordbox"><div class="word" id="word" aria-live="polite"></div></div><div class="guide" id="guide"></div></div><div class="controls">${button('pass',T('Weiter','Pas',"Pass"),'btn red','skip')}${button('hit',T('Richtig','Doğru',"Correct"),'btn green','check')}</div><div id="flash" class="flash" hidden></div></main>`,'play',true);
  displayCard();guide();tone([740,990]);previousSecond=-1;clockEnd=now()+remaining;tickId=setInterval(tick,45);tick();
 }
 function displayCard(){
@@ -92,6 +92,7 @@ function answer(ok){
  if(page!=='play'||flashUntil||!activeCard)return;
  if(cfg.seconds&&now()>=clockEnd)return finishTurn(T('Zeit um!','Süre doldu!',"Time’s up!"));
  turn.push({...activeCard,ok});activeCard=draw();flashUntil=now()+480;
+ window.KopfSession?.checkpoint();
  $('#score').textContent='✓ '+tally(turn);
  const f=$('#flash');f.className='flash'+(ok?'':' pass');f.innerHTML=ic(ok?'check':'skip')+(ok?T('Richtig!','Doğru!',"Correct!"):T('Weiter!','Pas!',"Pass!"));f.hidden=false;
  tone(ok?[660,990]:[330,230]);if(typeof navigator.vibrate==='function')navigator.vibrate(ok?45:[25,45,25]);
@@ -144,7 +145,7 @@ document.addEventListener('click',async e=>{
  case 'nativeShare':try{await navigator.share({title:document.title,text:T('Spielen wir eine Runde Wer bin ich?','Bir el Ben Kimim oynayalım mı?',"Want to play a round of Who am I?"),url:link()})}catch(err){if(err.name!=='AbortError')$('#copyStatus').textContent=T('Kopiere den Link, um ihn zu teilen.','Paylaşmak için bağlantıyı kopyala.',"Copy the link to share it.")}break;
  case 'sound':case 'tilt':toggle(b.dataset.a);break;
  case 'gameType':chooseGame(b.dataset.type);break;
- case 'manage':editTopic('mix');break;
+ case 'manage':editTopic(gameType==='wordtrap'?(selected.values().next().value||'mix'):'mix');break;
  case 'manageSelection':editTopic(selected.values().next().value || 'mix');break;
  case 'createTopic':editTopic('create');break;
  case 'editDeck':editTopic(b.dataset.id);break;
@@ -155,8 +156,7 @@ document.addEventListener('click',async e=>{
  case 'setup':setup();break;
  case 'option':updateOption(b);break;
  case 'new':
-  if (gameType === 'impostor') startImpostor(cfg.names.slice(0, cfg.players), pool());
-  else startGame();
+  window.KopfLobby.start();
   break;
  case 'backSetup':home();setup();break;
  case 'begin':await begin();break;
@@ -171,7 +171,7 @@ document.addEventListener('click',async e=>{
  case 'stand':dialog(T('Zwischenstand','Puan durumu',"Scoreboard"),ranking(),button('close',T('Weiter','Devam',"Continue"),'btn full'));break;
  case 'again':startGame(true);break;
  case 'quit':quit();break;
- case 'home':stopClock();sleep();close();game=null;home();break;
+ case 'home':stopClock();sleep();close();window.KopfSession?.clear();game=null;home();break;
  }
 });
 document.addEventListener('keydown',e=>{
@@ -186,3 +186,4 @@ window.addEventListener('pagehide',pause);
 window.addEventListener('resize',()=>requestAnimationFrame(fit));
 document.fonts.ready.then(fit);
 home();
+

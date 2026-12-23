@@ -6,8 +6,8 @@ const KopfpartyImpostor = (() => {
   let roundState = null;
 
   function start(names, cards) {
-    if (!Array.isArray(names) || names.length < 2 || names.length > 6) {
-      toast(T('Wählt 2 bis 6 Personen.', '2 ile 6 arasında oyuncu seçin.', 'Choose 2 to 6 players.'));
+    if (!Array.isArray(names) || names.length < 2 || names.length > 12) {
+      toast(T('Wählt 2 bis 12 Personen.', '2 ile 12 arasında oyuncu seçin.', 'Choose 2 to 12 players.'));
       return false;
     }
     const available = Array.isArray(cards) ? cards.filter(card => typeof card?.word === 'string' && card.word.trim()) : [];
@@ -265,6 +265,7 @@ const KopfpartyImpostor = (() => {
     if (key === 'askLeave') return askLeave();
     if (key === 'leave' && (modal.open || phase === 'result')) {
       close();
+      window.KopfSession?.clear();
       match = null;
       roundState = null;
       home();
@@ -286,9 +287,29 @@ const KopfpartyImpostor = (() => {
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) coverPrivateScreen(); });
   window.addEventListener('pagehide', coverPrivateScreen);
-  return {start};
+  function snapshot() {
+    if(!match||!roundState||roundState.phase==='result')return null;
+    return JSON.parse(JSON.stringify({version:1,match,roundState}));
+  }
+  function restore(saved) {
+    try {
+      if(!saved||saved.version!==1||!Array.isArray(saved.match?.names)||saved.match.names.length<2||saved.match.names.length>12||!saved.roundState)return false;
+      const r=saved.roundState,n=saved.match.names.length;
+      if(!Number.isInteger(r.spy)||r.spy<0||r.spy>=n||!Number.isInteger(r.index)||r.index<0||r.index>n||!r.card||typeof r.card.word!=='string'||!Array.isArray(r.votes)||r.votes.length!==n)return false;
+      if(!['roleCover','roleOpen','voteCover','ballot','discussion','runoff','unmask','duelWord'].includes(r.phase))return false;
+      match=JSON.parse(JSON.stringify(saved.match));roundState=JSON.parse(JSON.stringify(r));close();stopClock();sleep();
+      if(['roleCover','roleOpen'].includes(r.phase)){roundState.phase='roleCover';passScreen();}
+      else if(['voteCover','ballot'].includes(r.phase)){roundState.phase='voteCover';roundState.choice=null;passScreen();}
+      else if(r.phase==='unmask')shell(`${art()}<h1>${T('Alle Stimmen sind drin','Oylama bitti','The votes are in')}</h1>${action('seeResult',T('Impostor enttarnen','Köstebeği göster','Unmask the impostor'),{icon:'play'})}`);
+      else if(r.phase==='runoff')shell(`${art()}<h1>${T('Stichwahl','İkinci oylama','Runoff vote')}</h1><p>${roundState.candidates.map(playerAt).join(' · ')}</p>${action('beginVoting',T('Stichwahl starten','Tekrar oy ver','Start runoff'),{icon:'users'})}`);
+      else {roundState.phase='discussion';discussion();}
+      return true;
+    } catch {match=null;roundState=null;return false;}
+  }
+  return {start,snapshot,restore};
 })();
 
 function startImpostor(names, cards) {
   return KopfpartyImpostor.start(names, cards);
 }
+

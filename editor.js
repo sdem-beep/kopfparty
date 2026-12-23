@@ -71,7 +71,7 @@ const KopfEditor = (() => {
         id: group.id, title: clean(group.title).slice(0, 40),
         icon: symbols.some(s => s[0] === group.icon) ? group.icon : '🎉'
       })),
-      additions, hidden: cleanWords(raw.hidden).map(key), excluded: cleanWords(raw.excluded),
+      additions, hidden: cleanWords(raw.hidden).map(key), excluded: cleanWords(raw.excluded), included: cleanWords(raw.included),
       includeOwn: raw.includeOwn === true
     };
   }
@@ -87,7 +87,7 @@ const KopfEditor = (() => {
 
   function fullDecks() {
     const defaults = context.builtins.map(deck => ({
-      ...deck, words: distinct([...deck.words, ...(state.additions[deck.id] || [])])
+      ...deck, words: distinct([...deck.words, ...(deck.section==='wordtrap' ? [] : state.additions[deck.id] || [])])
     }));
     const custom = state.groups.map((group, index) => ({
       ...group, color: accents[index % accents.length], words: distinct(state.additions[group.id] || [])
@@ -98,7 +98,13 @@ const KopfEditor = (() => {
     return [...defaults, ...custom, personal];
   }
 
-  const included = id => id === 'own' ? state.includeOwn : !state.excluded.includes(id);
+  const included = id => {
+    if (context.builtins.find(d=>d.id===id)?.section==='wordtrap') return false;
+    if (id === 'own') return state.includeOwn;
+    if (state.excluded.includes(id)) return false;
+    if (state.included.includes(id)) return true;
+    return context.builtins.find(d=>d.id===id)?.mixDefault !== false;
+  };
   function prepared() {
     const hidden = new Set(state.hidden);
     const all = fullDecks().map(deck => ({...deck, words: deck.words.filter(word => !hidden.has(key(word)))}));
@@ -196,13 +202,14 @@ const KopfEditor = (() => {
     return `<details id="kp-ed-categories" class="kp-ed-box" ${view.filtersOpen ? 'open' : ''}>
       <summary>${tr('Kategorien im Mix', 'Karışıktaki kategoriler', 'Categories in the mix')}
       <span class="kp-ed-count">${view.all.filter(d => included(d.id)).length}/${view.all.length}</span></summary>
-      <div class="kp-ed-check-grid">${view.all.map(deck => `<label class="kp-ed-check">
+      <div class="kp-ed-check-grid">${view.all.filter(deck=>deck.section!=='wordtrap').map(deck => `<label class="kp-ed-check">
         <input type="checkbox" data-mix-id="${html(deck.id)}" ${included(deck.id) ? 'checked' : ''}>
         <span aria-hidden="true">${deck.icon || builtInSymbols[deck.id]}</span><span>${html(deck.title)}</span></label>`).join('')}</div>
       </details>`;
   }
 
   function addPanel() {
+    if(currentDeck()?.section==='wordtrap')return '<p class="kp-ed-note">'+tr('Diese Karten haben jeweils drei vorbereitete verbotene Wörter. Hier kannst du Karten ausblenden oder wieder aktivieren.','Bu kartların her birinde üç hazır yasak kelime bulunur. Burada kartları gizleyebilir veya yeniden etkinleştirebilirsin.','Each card has three prepared forbidden words. Here you can hide or re-enable cards.')+'</p>';
     return `<details id="kp-ed-add-panel" class="kp-ed-box" ${view.addOpen ? 'open' : ''}>
       <summary>${tr('＋ Wörter hinzufügen','＋ Kelime ekle','＋ Add words')}</summary>
       <div class="kp-ed-box-content"><label for="kp-ed-add">${tr('Ein Begriff pro Zeile','Her satıra bir kelime','One word or phrase per line')}</label>
@@ -342,6 +349,7 @@ const KopfEditor = (() => {
   }
 
   function appendWords() {
+    if(currentDeck()?.section==='wordtrap')return;
     const input = find('#kp-ed-add');
     const words = parseWords(input.value);
     if (!words) return;
@@ -411,6 +419,9 @@ const KopfEditor = (() => {
         if (input.checked) excluded.delete(id);
         else excluded.add(id);
         state.excluded = [...excluded];
+        const selected = new Set(state.included);
+        if (input.checked) selected.add(id); else selected.delete(id);
+        state.included = [...selected];
       }
       const persisted = persistState();
       refreshWords();
@@ -459,5 +470,80 @@ const KopfEditor = (() => {
     }
   }
 
-  return {prepare, mixDecks: () => prepared().mixDecks, open};
+
+  function exportPack() {
+    state = readState();
+    return {format:'kopfparty-pack', version:1, language:context.language,
+      groups:state.groups.map(g=>({...g})), additions:JSON.parse(JSON.stringify(state.additions)),
+      own:cleanWords(readStored(ownKey(),[])), hidden:[...state.hidden],
+      excluded:[...state.excluded], included:[...state.included], includeOwn:state.includeOwn};
+  }
+
+  function validatePack(raw) {
+    if (!raw || typeof raw!=='object' || raw.format!=='kopfparty-pack' || raw.version!==1 ||
+      !['de','tr','en'].includes(raw.language) || !Array.isArray(raw.groups) ||
+      raw.groups.length>100 || !raw.additions || typeof raw.additions!=='object' || Array.isArray(raw.additions)) {
+      throw new Error('Invalid Kopfparty pack');
+    }
+    const boundedWords = value => {
+      if (!Array.isArray(value) || value.length>10000 || value.some(w=>typeof w!=='string' || [...w].length>65))
+        throw new Error('Invalid word list');
+      return cleanWords(value);
+    };
+    const groups = raw.groups.map(g=>{
+      if (!g || !validCustomId(g.id) || !clean(g.title) || clean(g.title).length>40) throw new Error('Invalid topic');
+      return {id:g.id,title:clean(g.title),icon:symbols.some(s=>s[0]===g.icon)?g.icon:'🎉'};
+    });
+    if (new Set(groups.map(g=>g.id)).size!==groups.length) throw new Error('Duplicate topic');
+    const additions = Object.create(null);
+    let total = 0;
+    for (const [id,words] of Object.entries(raw.additions)) {
+      if (!/^[a-z0-9_-]{1,120}$/i.test(id) || ['__proto__','constructor','prototype'].includes(id)) throw new Error('Invalid topic id');
+      additions[id]=boundedWords(words); total+=additions[id].length;
+    }
+    const own=boundedWords(raw.own || []); total+=own.length;
+    if (total>10000) throw new Error('Pack too large');
+    return {format:'kopfparty-pack',version:1,language:raw.language,groups,additions,own,
+      hidden:boundedWords(raw.hidden||[]),excluded:boundedWords(raw.excluded||[]),
+      included:boundedWords(raw.included||[]),includeOwn:raw.includeOwn===true,
+      selection:Array.isArray(raw.selection)?raw.selection.filter(id=>typeof id==='string' && /^[a-z0-9_-]{1,120}$/i.test(id)).slice(0,200):[]};
+  }
+
+  function importPack(raw, applyFilters=false) {
+    const incoming=validatePack(raw);
+    if (incoming.language!==context.language) throw new Error('Language mismatch');
+    state=readState();
+    const mapping=new Map();
+    for(const g of incoming.groups){
+      const sameName=state.groups.find(old=>key(old.title)===key(g.title));
+      let id=sameName?.id || g.id;
+      if(!sameName && state.groups.some(old=>old.id===id)) id='custom-import-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+      mapping.set(g.id,id);
+      if(!state.groups.some(old=>old.id===id)) state.groups.push({...g,id});
+    }
+    let added=0;
+    for(const [source,words] of Object.entries(incoming.additions)){
+      const id=mapping.get(source)||source;
+      if(context.builtins.find(d=>d.id===id)?.section==='wordtrap')continue;
+      if(!context.builtins.some(d=>d.id===id) && !state.groups.some(g=>g.id===id)) continue;
+      const before=state.additions[id]||[];
+      const after=distinct([...before,...words]);
+      added+=after.length-before.length; state.additions[id]=after;
+    }
+    const oldOwn=cleanWords(readStored(ownKey(),[]));
+    const own=distinct([...oldOwn,...incoming.own]); added+=own.length-oldOwn.length;
+    if(applyFilters){
+      const known=id=>context.builtins.some(d=>d.id===id)||state.groups.some(g=>g.id===id);
+      const mapped=ids=>ids.map(id=>mapping.get(id)||id).filter(known);
+      state.hidden=distinct([...state.hidden,...incoming.hidden.map(key)]);
+      state.excluded=distinct([...state.excluded,...mapped(incoming.excluded)]);
+      state.included=distinct([...state.included,...mapped(incoming.included)]).filter(id=>!state.excluded.includes(id));
+      state.includeOwn=state.includeOwn||incoming.includeOwn;
+    }
+    const savedState=writeStored(stateKey(),state), savedOwn=writeStored(ownKey(),own);
+    return {added,persisted:savedState&&savedOwn,selection:incoming.selection.map(id=>mapping.get(id)||id)};
+  }
+
+  return {prepare, mixDecks: () => prepared().mixDecks, open, exportPack, validatePack, importPack};
 })();
+

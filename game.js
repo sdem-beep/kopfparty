@@ -22,7 +22,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const button=(act,txt,cls='btn',icon='')=>`<button class="${cls}" data-a="${act}">${icon?ic(icon):''}${txt}</button>`;
 const round=(act,icon,label,cl='')=>`<button class="round ${cl}" data-a="${act}" title="${label}" aria-label="${label}">${ic(icon)}</button>`;
 const colors=['#ffd94a','#ff91c4','#51deb4','#84dafa','#c7a6ff','#ff9e74'];
-const av=i=>`<span class="avatar" style="--av:${colors[i%6]}">${i+1}</span>`;
+const av=i=>window.KopfCharacters ? window.KopfCharacters.render(i) : '<span class="avatar" style="--av:'+colors[i%6]+'">'+(i+1)+'</span>';
 function read(key,def){try{return JSON.parse(localStorage.getItem('kopfparty.'+key))??def}catch{return def}}
 function save(key,v){try{localStorage.setItem('kopfparty.'+key,JSON.stringify(v))}catch{}}
  
@@ -48,14 +48,22 @@ function savedOwnWords() {
  const words = read(T('words', 'words.tr', 'words.en'), []);
  return Array.isArray(words) ? words.filter(word => typeof word === 'string') : [];
 }
-const cfg={players:2,seconds:60,rounds:1,names:Array(6).fill(''),mode:'tips',tilt:read('tilt',true),sound:read('sound',true)};
+const cfg={players:2,seconds:60,rounds:1,names:Array(12).fill(''),mode:'tips',tilt:read('tilt',true),sound:read('sound',true)};
 let mix,own,tiles,modes,activeDecks;
 function languageData(){
  document.documentElement.lang=lang;
  document.title=T('Wer bin ich?','Ben Kimim?',"Who am I?")+' · Kopfparty';
- document.querySelector('meta[name=description]').content=T('Das Stirnratespiel für 2–6 Personen. Wählt eure Kategorien und ratet gemeinsam an einem Handy.','Tek telefonla 2–6 kişilik kelime tahmin oyunu. Kategorilerini seç, telefonu alnına tut ve tahmin et!',"A guessing game for 2–6 people sharing one phone. Pick your categories and start guessing.");
+ document.querySelector('meta[name=description]').content=T('Das Stirnratespiel für 2–12 Personen. Wählt eure Kategorien und ratet gemeinsam an einem Handy.','Tek telefonla 2–12 kişilik kelime tahmin oyunu. Kategorilerini seç, telefonu alnına tut ve tahmin et!',"A guessing game for 2–12 people sharing one phone. Pick your categories and start guessing.");
  const rawOwn = {id:'own', title:T('Eigene Begriffe','Kendi kelimelerim','Custom words'), color:'#c6abff', words:savedOwnWords()};
- const edited = KopfEditor.prepare(lang, T(decks, trDecks, enDecks), rawOwn);
+ const builtins = [...T(decks, trDecks, enDecks), ...(window.KopfWorlds?.getDecks(lang) || []).map(d=>({...d,mixDefault:false}))];
+ const trapGroups = new Map();
+ for (const card of window.KopfPartyModes?.getCards(lang) || []) {
+  const id = card.id || 'trap_all';
+  if (!trapGroups.has(id)) trapGroups.set(id,{id,title:T('Wörterfallen · ','Yasak Kelimeler · ','Word traps · ')+(card.title || T('Mix','Karışık','Mix')),color:'#ffb48e',icon:'🤫',words:[],section:'wordtrap',mixDefault:false});
+  trapGroups.get(id).words.push(card.word);
+ }
+ builtins.push(...trapGroups.values());
+ const edited = KopfEditor.prepare(lang, builtins, rawOwn);
  activeDecks = edited.decks;
  own = edited.own;
  mix = {id:'mix', title:T('Bunter Mix','Karışık','Party mix'), color:'#ffca43', words:unique(edited.mixDecks.flatMap(deck => deck.words))};
@@ -88,7 +96,7 @@ function switchLanguage(next){
 languageData();
 let page='home',toastTimer,game=null,audio=null;
 function toast(msg){clearTimeout(toastTimer);$('#notice').textContent=msg;toastTimer=setTimeout(()=>$('#notice').textContent='',2500)}
-function show(html,which,play=false,scroll=true){page=which;document.body.classList.toggle('playing',play);app.innerHTML=html;if(scroll)window.scrollTo(0,0)}
+function show(html,which,play=false,scroll=true){page=which;document.body.classList.toggle('playing',play);app.innerHTML=html;if(scroll)window.scrollTo(0,0);queueMicrotask(()=>window.KopfSession?.checkpoint())}
 function dialog(title,body,foot=''){modal.innerHTML=`<div class="modal-head"><h2 id="modal-title">${title}</h2>${round('close','x',T('Schließen','Kapat',"Close"),'close')}</div><div class="modal-body">${body}</div>${foot?`<div class="modal-foot">${foot}</div>`:''}`;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function close(){if(modal.open)modal.close()}
 function timeLabel(){return cfg.seconds?cfg.seconds+T(' Sek.',' sn.'," sec"):T('Ohne Zeitlimit','Süresiz',"No timer")}
@@ -149,7 +157,7 @@ function home(scroll=true){
  document.title = (imp ? impostorTitle() : classicTitle()) + ' · Kopfparty';
  const how=T('So geht’s','Nasıl oynanır?',"How to play"),setupLabel=T('Spiel einstellen','Oyun ayarları',"Game settings");
  show(`<header class="top"><div class="brand"><img src="assets/logo.webp" alt="">Kopfparty</div><nav class="tools" aria-label="${T('Spielmenü','Oyun menüsü',"Game menu")}">${langSwitch()}${soundBtn()}${round('share','share',T('Spiel teilen','Oyunu paylaş',"Share game"))}<button class="help" data-a="help" aria-label="${how}">${ic('help')}<span>${how}</span></button></nav></header>
- <main class="wrap home"><div class="hero ${imp ? 'imp-hero' : ''}"><img class="mascot left" src="assets/pink.webp?v=3" alt=""><div class="hero-copy"><h1><span class="wordmark"><span>${titleLine[0]}</span> <b>${titleLine[1]}</b></span></h1><div class="hero-info"><span>${ic('users')}2–6 ${T('Spieler','oyuncu',"players")}</span><i></i><span>${ic('phone')}1 ${T('Handy','telefon',"phone")}</span></div></div><img class="mascot right" src="assets/${imp ? 'mime' : 'mint'}.webp?v=3" alt=""><div class="party-bits" aria-hidden="true"><img src="assets/spark.webp" alt=""><img src="assets/ribbon.webp" alt=""><img src="assets/question.webp" alt=""><img src="assets/spark.webp" alt=""></div></div>
+ <main class="wrap home"><div class="hero ${imp ? 'imp-hero' : ''}"><img class="mascot left" src="assets/pink.webp?v=3" alt=""><div class="hero-copy"><h1><span class="wordmark"><span>${titleLine[0]}</span> <b>${titleLine[1]}</b></span></h1><div class="hero-info"><span>${ic('users')}2–12 ${T('Spieler','oyuncu',"players")}</span><i></i><span>${ic('phone')}1 ${T('Handy','telefon',"phone")}</span></div></div><img class="mascot right" src="assets/${imp ? 'mime' : 'mint'}.webp?v=3" alt=""><div class="party-bits" aria-hidden="true"><img src="assets/spark.webp" alt=""><img src="assets/ribbon.webp" alt=""><img src="assets/question.webp" alt=""><img src="assets/spark.webp" alt=""></div></div>
  <div class="game-switch-wrap">${gameSwitch()}</div>
  <div class="shelf category-toolbar"><h2>${T('Kategorien wählen','Kategori seç','Pick categories')}</h2><div class="topic-actions">${button('manage',T('Wörter verwalten','Kelimeleri düzenle','Manage words'),'ghost','settings')}${button('createTopic',T('Neues Thema','Yeni konu','New topic'),'ghost','plus')}</div></div>
  <section class="grid" aria-label="${T('Kategorien zum Kombinieren','Birden fazla kategori seçebilirsin',"Mix and match categories")}">${tiles.map(tile).join('')}</section>
@@ -193,7 +201,7 @@ function impRuleText() {
 function impHelp() {
  const steps = [
   [T('Rollen ansehen','Rollerinize bakın','Check your roles'), T('Gebt das Handy verdeckt weiter. Wer es hat, deckt seine Karte kurz auf und verdeckt sie wieder.', 'Telefonu kart kapalıyken elden ele verin. Sırası gelen kendi kartını açıp okur ve tekrar kapatır.', 'Pass the phone with the card hidden. Each player opens their card, reads it and covers it again.')],
-  [T('Zu dritt bis sechst','3–6 kişiyle','With 3–6 players'), T('Alle kennen das Thema. Eine Person muss bluffen, die anderen kennen das Wort. Gebt je einen Hinweis, ohne das Wort zu sagen.', 'Herkes konuyu bilir. Ajan blöf yapar, diğerleri kelimeyi bilir. Kelimeyi söylemeden sırayla ipucu verin.', 'Everyone knows the category. The Impostor has to bluff, while the other players know the word. Each person gives a clue without saying the word.')],
+  [T('Zu dritt bis zwölft','3–12 kişiyle','With 3–12 players'), T('Alle kennen das Thema. Eine Person muss bluffen, die anderen kennen das Wort. Gebt je einen Hinweis, ohne das Wort zu sagen.', 'Herkes konuyu bilir. Ajan blöf yapar, diğerleri kelimeyi bilir. Kelimeyi söylemeden sırayla ipucu verin.', 'Everyone knows the category. The Impostor has to bluff, while the other players know the word. Each person gives a clue without saying the word.')],
   [T('Geheim abstimmen','Gizli oy verin','Vote in secret'), T('Die Gruppe gewinnt, wenn sie den Impostor enttarnt. Bei Gleichstand gibt es eine Stichwahl. Steht es wieder unentschieden, gewinnt der Impostor.', 'Grup ajanı bulursa kazanır. Beraberlikte en çok oyu alanlar için tekrar oy verilir. Yine eşitlik olursa ajan kazanır.', 'The group wins by identifying the Impostor. A tie leads to a runoff. If the runoff also ties, the Impostor wins.')],
   [T('Zu zweit','İki kişiyle','With 2 players'), T('Eine Person gibt bis zu drei Hinweise zum geheimen Wort. Die andere kennt das Thema und hat einen Rateversuch.', 'Bir oyuncu gizli kelime için en fazla üç ipucu verir. Diğeri konuyu bilir ve bir kez tahmin eder.', 'One player gives up to three clues about the secret word. The other knows the category and gets one guess.')]
  ];
@@ -204,19 +212,19 @@ function help(){
  if (gameType === 'impostor') return impHelp();
  const steps=T([
  ['Wählt eure Kategorien','Kombiniert eure Lieblingsthemen. Mit dem Stift auf einer Karte ergänzt ihr Wörter. Im bunten Mix könnt ihr einzelne Wörter oder ganze Themen ausschließen.'],
- ['Gebt das Handy weiter','Ihr spielt zu zweit bis sechst am selben Handy. Wer an der Reihe ist, startet den Countdown und hält das Display nach außen an die Stirn. Quer ist die Schrift besonders groß.'],
+ ['Gebt das Handy weiter','Ihr spielt zu zweit bis zwölft am selben Handy. Wer an der Reihe ist, startet den Countdown und hält das Display nach außen an die Stirn. Quer ist die Schrift besonders groß.'],
  ['Ratet gemeinsam','Erklärt den Begriff, spielt ihn vor oder beantwortet Ja-Nein-Fragen. Die ratende Person darf das Wort nicht sehen.'],
  ['Kippen oder tippen','Bei einem Treffer das Display kurz zum Boden kippen. Zum Überspringen zur Decke kippen. Danach wieder aufrecht halten. Alternativ tippt jemand auf „Richtig“ oder „Weiter“.'],
  ['Zählt die Treffer','Jeder Treffer gibt einen Punkt. Nach jedem Zug könnt ihr die Wertung korrigieren. In jeder Runde raten alle einmal. Die meisten Punkte gewinnen.']
  ],[
  ['Kategorileri seçin','Sevdiğiniz konuları birleştirin. Karttaki kaleme dokunarak kelime ekleyin. Karışık listeden tek tek kelimeleri veya tüm konuları çıkarabilirsiniz.'],
- ['Telefonu sırayla kullanın','Tek telefonla 2–6 kişi oynayabilirsiniz. Sırası gelen oyuncu geri sayımı başlatır ve telefonu ekranı diğerlerine bakacak şekilde alnına tutar. Yatay tutarsanız yazılar daha büyük görünür.'],
+ ['Telefonu sırayla kullanın','Tek telefonla 2–12 kişi oynayabilirsiniz. Sırası gelen oyuncu geri sayımı başlatır ve telefonu ekranı diğerlerine bakacak şekilde alnına tutar. Yatay tutarsanız yazılar daha büyük görünür.'],
  ['İpucu verin','Kelimeyi anlatın, hareketlerle gösterin veya sorulara evet ya da hayır diye cevap verin. Tahmin eden kişi kelimeyi görmemeli.'],
  ['Telefonu eğin veya ekrana dokunun','Doğru cevapta ekranı yere, pas geçmek için tavana çevirin. Sonra telefonu tekrar dik tutun. Başka bir oyuncu da “Doğru” veya “Pas” düğmesine dokunabilir.'],
  ['Puanları sayın','Her doğru cevap bir puan. Her oyuncunun sırası bittiğinde yanlış işaretlenen kelimeleri düzeltebilirsiniz. Her turda herkes bir kez oynar. En çok puanı toplayan kazanır.']
  ],[
  ['Pick your categories','Combine your favourite topics. Tap a card’s pencil to add words. In Party mix you can leave out individual words or whole categories.'],
- ['Pass the phone','Play with 2–6 people on one phone. Start the countdown and hold the screen against your forehead facing the others. Turn the phone sideways for bigger words.'],
+ ['Pass the phone','Play with 2–12 people on one phone. Start the countdown and hold the screen against your forehead facing the others. Turn the phone sideways for bigger words.'],
  ['Give clues','Describe the word, act it out or answer yes-or-no questions. Keep the screen hidden from the guesser.'],
  ['Tilt or tap','Tilt the screen towards the floor for a correct answer or towards the ceiling to pass. Bring it upright between words. Another player can also tap Correct or Pass.'],
  ['Keep score','Each correct answer earns one point. You can fix mistakes after each turn. Everyone gets one turn per round. The highest score wins.']
@@ -263,3 +271,4 @@ function syncDock() {
 function toggle(k){cfg[k]=!cfg[k];save(k,cfg[k]);document.querySelectorAll(`[data-a="${k}"]`).forEach(b=>{if(b.getAttribute('role')==='switch')b.setAttribute('aria-checked',cfg[k]);else if(k==='sound')b.outerHTML=soundBtn()});if(k==='sound'&&cfg.sound){unlockAudio();tone([570,760])}}
 function unlockAudio(){if(!cfg.sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
 function tone(notes,ms=95){if(!cfg.sound||!audio)return;try{notes.forEach((f,i)=>{const a=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*ms/1000;a.frequency.value=f;a.type='sine';g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.13,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000+.035);a.connect(g).connect(audio.destination);a.start(t);a.stop(t+ms/1000+.05)})}catch{}}
+

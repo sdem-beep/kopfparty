@@ -1,15 +1,61 @@
 # Kopfparty
 
-Ein Stirnratespiel für 2–6 Personen an einem gemeinsamen Handy. Öffnet das Spiel direkt in eurer Sprache.
+Fünf Partyspiele an einem gemeinsamen Handy – mit eigenen Charakteren, persönlichen Wortlisten und Themen aus aller Welt.
 
-- [Deutsch · Wer bin ich?](https://sdem-beep.github.io/kopfparty/?lang=de)
-- [Türkçe · Ben Kimim?](https://sdem-beep.github.io/kopfparty/?lang=tr)
-- [English · Who am I?](https://sdem-beep.github.io/kopfparty/?lang=en)
+- [Deutsch](https://sdem-beep.github.io/kopfparty/?lang=de)
+- [Türkçe](https://sdem-beep.github.io/kopfparty/?lang=tr)
+- [English](https://sdem-beep.github.io/kopfparty/?lang=en)
 
-Wählt aus 14 Themen, mischt die Kategorien oder gebt eigene Begriffe ein. Legt Zeit und Runden fest und gebt das Handy nach jedem Zug weiter. Ihr könnt Begriffe erklären, pantomimisch darstellen oder Ja-Nein-Fragen beantworten.
+## Spielen
 
-Das Display zum Boden kippen zählt einen Treffer. Zum Überspringen kippt ihr es zur Decke. Ihr könnt auch die Tasten auf dem Bildschirm benutzen. Am Computer zählen die Pfeiltasten rechts und links. Die Leertaste pausiert das Spiel.
+1. Spiel wählen: **Wer bin ich?**, **Impostor**, **Wörterfallen**, **Zeichnen & Raten** oder **Blitzkette**.
+2. Themen auswählen oder nach einem Land, Anime oder anderen Thema suchen. Mehrere Kategorien lassen sich kombinieren.
+3. Zwei bis zwölf Personen oder Teams einstellen, Namen und Charaktere wählen, starten. Zeit, Runden und Steuerung stehen unter „Weitere Einstellungen“.
 
-Eigene Begriffe werden pro Sprache im lokalen Browser gespeichert. Namen und Punktestand gelten für die laufende Partie. Der Teilen-Link und der QR-Code öffnen eine neue Partie in der gewählten Sprache. Eure selbst erstellten Listen bleiben auf eurem Gerät.
+Für Impostor spielen Einzelpersonen; bei zwei Personen startet das bestehende Wortduell. Für die anderen Spiele können Einträge auch Teams sein. Die Gruppe bewertet die Antworten gemeinsam.
 
-Die Schriften Lilita One und Nunito sind unter der SIL Open Font License eingebunden. Die Lizenztexte liegen im Ordner assets.
+## Charaktere
+
+Zwölf lokale Spielerprofile. Menschen oder zwölf Tiere. Menschliche Figuren besitzen drei getrennte Geschlechtsoptionen (Weiblich, Männlich, Divers) und frei kombinierbare Hauttöne, Gesichtsformen, Augen, Nase, Mund, Frisuren, Haarfarben und Accessoires einschließlich optionalem Hijab. Geschlecht und Nationalität bestimmen keine Gestaltung.
+
+Die Figuren sind eigene SVG-Grafiken ohne externe Bilddienste.
+
+## Themen
+
+Neben den bisherigen 14 Grundkategorien stehen 80 Länderpakete und 16 zusätzliche Fanpakete bereit. Deutsch, Türkisch und Englisch sind als Oberflächen- und Wortlistensprachen verfügbar. Ein Länderpaket ist keine zusätzliche Oberflächensprache.
+
+Die neuen Länder- und Fanpakete enthalten 2.771 Einträge je Sprache; gleiche Begriffe können in mehreren Themen vorkommen. Eine Auswahl wird beim Spielstart nach Begriffen zusammengeführt. Im allgemeinen Standardmix sind die vertiefenden Länder-/Fanpakete zunächst nicht enthalten; sie lassen sich gezielt auswählen oder im Editor zum Mix hinzufügen.
+
+Wörterfallen besitzt 115 vorbereitete Karten je Sprache in neun Themen, mit jeweils drei verbotenen Wörtern. Diese Karten können ausgeblendet werden. Freie Wortergänzungen ohne passende Verbotswörter werden nicht als Wörterfallen-Karten übernommen.
+
+Quellen und Inhaltsstruktur: [docs/world-content.md](docs/world-content.md).
+
+## Eigene Inhalte und Speicherung
+
+- Eigene Kategorien, Wortergänzungen und Ausschlüsse funktionieren weiterhin.
+- Mischungen mit Spielart und Regeln lassen sich speichern.
+- Unter „Meine Pakete“ lassen sich selbst erstellte Kategorien und Wortergänzungen als JSON-Datei oder für kleine Pakete als Link teilen.
+- Imports zeigen eine Vorschau und führen Wörter zusammen. Bestehende eigene Wörter bleiben erhalten. Filter und Themenauswahl werden nur auf Wunsch übernommen.
+- Namen, Charaktere und Punktestände werden nicht in Wortpakete exportiert.
+- Der letzte unterbrochene Spielstand lässt sich nach einem Neuladen fortsetzen. Geheime Ansichten bleiben beim Wiederherstellen verdeckt.
+
+Alles wird lokal im jeweiligen Browser gespeichert. Beim Löschen der Browserdaten kann es verloren gehen. Wortpakete deshalb bei Bedarf exportieren. Geteilte Paketlinks enthalten die geteilten Wörter.
+
+## Installierbare Web-App
+
+Nach einem vollständigen ersten Online-Aufruf speichert der Service Worker die Spielinhalte. Die Startseite zeigt „Offline bereit“, wenn die App unter Kontrolle des installierten Service Workers steht. Auf Android lässt sich die Seite über das Browsermenü installieren; auf iPhone über Safari → Teilen → Zum Home-Bildschirm.
+
+Dies ist eine installierbare Web-App, noch keine kostenpflichtig veröffentlichte App-Store-App. Die Vorbereitung einer nativen Veröffentlichung ist unter [docs/APP_RELEASE.md](docs/APP_RELEASE.md) beschrieben.
+
+## Entwicklung
+
+Statische Dateien ohne Buildschritt. Beispielsweise lokal mit einem HTTP-Server bereitstellen. `file://` unterstützt weder Service Worker noch zuverlässige Herkunftsspeicherung.
+
+Bei Änderungen muss die Cache-Version in `sw.js` angehoben werden. Neue Dateien, die offline funktionieren sollen, müssen in `CORE` aufgenommen werden. Eine wartende Aktualisierung kann über „App & Speicherung“ aktiviert werden.
+
+## Rechte
+
+Die Figuren des Charaktereditors sind eigene Darstellungen. Fanpakete enthalten kurze Textbegriffe, keine zusätzlich übernommenen Figurenbilder oder Logos. Das ist keine Aussage über eine pauschale kommerzielle Nutzungsfreigabe. Markenauftritt, Namen, alle bestehenden Illustrationen und sonstige Inhalte müssen vor einem kommerziellen Store-Release geprüft werden.
+
+Die Schriften Lilita One und Nunito sind unter der SIL Open Font License eingebunden. Lizenztexte liegen unter `assets/`.
+
