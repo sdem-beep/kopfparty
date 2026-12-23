@@ -55,7 +55,7 @@ function languageData(){
  document.title=T('Wer bin ich?','Ben Kimim?',"Who am I?")+' · Kopfparty';
  document.querySelector('meta[name=description]').content=T('Das Stirnratespiel für 2–12 Personen. Wählt eure Kategorien und ratet gemeinsam an einem Handy.','Tek telefonla 2–12 kişilik kelime tahmin oyunu. Kategorilerini seç, telefonu alnına tut ve tahmin et!',"A guessing game for 2–12 people sharing one phone. Pick your categories and start guessing.");
  const rawOwn = {id:'own', title:T('Eigene Begriffe','Kendi kelimelerim','Custom words'), color:'#c6abff', words:savedOwnWords()};
- const builtins = [...T(decks, trDecks, enDecks), ...(window.KopfWorlds?.getDecks(lang) || []).map(d=>({...d,mixDefault:false}))];
+ const builtins = [...T(decks, trDecks, enDecks).map(d=>({...d,words:KopfEdition.words(d.id,lang)})), ...(window.KopfWorlds?.getDecks(lang) || []).map(d=>({...d,mixDefault:false}))];
  const trapGroups = new Map();
  for (const card of window.KopfPartyModes?.getCards(lang) || []) {
   const id = card.id || 'trap_all';
@@ -271,4 +271,3 @@ function syncDock() {
 function toggle(k){cfg[k]=!cfg[k];save(k,cfg[k]);document.querySelectorAll(`[data-a="${k}"]`).forEach(b=>{if(b.getAttribute('role')==='switch')b.setAttribute('aria-checked',cfg[k]);else if(k==='sound')b.outerHTML=soundBtn()});if(k==='sound'&&cfg.sound){unlockAudio();tone([570,760])}}
 function unlockAudio(){if(!cfg.sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
 function tone(notes,ms=95){if(!cfg.sound||!audio)return;try{notes.forEach((f,i)=>{const a=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*ms/1000;a.frequency.value=f;a.type='sine';g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.13,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000+.035);a.connect(g).connect(audio.destination);a.start(t);a.stop(t+ms/1000+.05)})}catch{}}
-

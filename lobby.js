@@ -186,14 +186,14 @@
       <main class="wrap home kp-home">
         <section class="kp-intro"><img src="assets/pink.webp" alt=""><div><p class="kp-kicker">${T('Ein Handy. Alle spielen mit.','Tek telefon. Herkes katılır.','One phone. Everyone plays.')}</p>
           <h1>${T('Deine Runde.','Senin grubun.','Your people.')}<br><em>${T('Deine Party.','Senin partin.','Your party.')}</em></h1>
-          <p>2–12 ${T('Personen','kişi','players')} · ${T('Eigene Charaktere','Kendi karakterlerin','Custom characters')} · DE / TR / EN</p></div><img src="assets/mint.webp" alt=""></section>
+          <p>2–12 ${T('Personen','kişi','players')} · ${T('Eigene Charaktere','Kendi karakterlerin','Custom characters')}</p></div><img src="assets/mint.webp" alt=""></section>
         <nav class="kp-steps" aria-label="${T('So startet ihr','Başlangıç adımları','Get started')}">
           <button data-a="scrollGames"><b>1</b>${T('Spiel','Oyun','Game')}</button>
           <button data-a="scrollTopics"><b>2</b>${gameType==='casting'?T('Mission','Görev','Mission'):T('Themen','Konular','Topics')}</button>
           <button data-a="setup"><b>3</b>${T('Eure Runde','Grubunuz','Your group')}</button>
         </nav>
         <div id="kp-resume"></div>
-        <section id="kp-games"><div class="kp-section-head"><div><span class="kp-kicker">${T('SCHRITT 1','ADIM 1','STEP 1')}</span><h2>${T('Worauf habt ihr Lust?','Ne oynamak istersiniz?','What shall we play?')}</h2></div></div>${gameSwitch()}</section>
+        <section id="kp-games"><div class="kp-section-head"><div><span class="kp-kicker">${T('SCHRITT 1','ADIM 1','STEP 1')}</span><h2>${T('Worauf habt ihr Lust?','Ne oynamak istersiniz?','What shall we play?')}</h2></div><button class="kp-small-btn kp-edition-button" data-a="edition">${KopfEdition.isPro()?'Kopfparty Pro':T('Free · Pro ansehen','Free · Pro’yu gör','Free · View Pro')}</button></div>${gameSwitch()}</section>
         <section class="kp-topics-section" id="kp-choose-topics">
           ${gameType==='casting'?`<div class="kp-section-head"><div><span class="kp-kicker">${T('SCHRITT 2','ADIM 2','STEP 2')}</span><h2>${T('Eure Casting-Mission','Seçme göreviniz','Your casting mission')}</h2></div></div>
           <p class="kp-topic-note">${T('Wer bringt die Geburtstagstorte heil durch den Drachenhort? Für jede Mission tretet ihr mit eurem Monster an. Wer einen anderen Avatar hat, bekommt ein Monster zugelost. Zu zweit löst ihr die Mission gemeinsam.', 'Doğum günü pastasını ejderhanın ininden kim sapasağlam geçirir? Her görevde kendi canavarınızla sahneye çıkarsınız. Başka bir avatar seçtiyseniz size bir canavar verilir. İki kişiyseniz görevi birlikte çözersiniz.', 'Who can get a birthday cake through a dragon’s lair in one piece? Pitch your own monster for each mission. If you have a different avatar, you’ll draw a monster for the role. With two players, you take on the mission together.')}</p>`:`

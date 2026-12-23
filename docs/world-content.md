@@ -1,14 +1,14 @@
 # Kopfparty: Länder, Kulturen und Fanwelten
 
-Redaktioneller Stand: 23. Dezember 2026. Datenquelle: `worlds.js`.
+Redaktioneller Stand: 23. Dezember 2026. Die Kataloge werden pro Edition und Sprache ausgeliefert.
 
 ## Umfang
 
 - 88 Länderpakete in sechs Navigationsregionen (31 Europa, 15 Nordafrika und Naher Osten, 19 Asien, 9 Afrika, 10 Amerika, 4 Ozeanien).
-- Mindestens 24 Begriffe pro Land. Ausgebaut sind insbesondere Japan (50), Albanien (32), Kosovo (28), die Türkei (32) und Palästina (28).
-- Neun Kultur-Specials. Acht Pakete enthalten je 24 Begriffe zu albanischer, arabischer, kurdischer, japanischer, koreanischer und Māori-Kultur sowie zu Musik in Westafrika und Musik und Tanz in der Karibik. „Türkische Kultur“ umfasst die bisherigen Wörter des Türkei-Specials (101 auf Deutsch, 134 auf Türkisch und 117 auf Englisch). Die Kultur-Specials sind unter „Beliebt“ und im Reiter „Länder & Kulturen“ direkt auswählbar.
+- Alle Länder und alle neun Kultur-Specials haben je Sprache und Edition denselben Umfang. Free enthält je 30 Begriffe, Pro jeweils 134. Die türkischen Alteinträge bleiben im vollständigen Katalog enthalten.
 - 16 Pakete für Anime, Manga und Animation: allgemeine Anime/Manga-Begriffe, Animefiguren, Naruto, One Piece, Dragon Ball, Sailor Moon, Studio Ghibli, Pokémon, Demon Slayer, Attack on Titan, Spy × Family, Jujutsu Kaisen, Disneyfiguren, Pixarfiguren, Cartoonfiguren und weitere Animationsfilme.
-- Zusammen 3.288 deutsche, 3.321 türkische und 3.304 englische Karteneinträge. Davon entfallen jeweils 2.210 auf Länderpakete und 785 auf Fanpakete. Ein Begriff kann zu mehreren passenden Paketen gehören.
+- Die 113 Länder-, Kultur- und Fanpakete enthalten insgesamt 3.390 Einträge in Free bzw. 15.142 Einträge in Pro je Sprache. Ein Begriff kann in mehreren passenden Paketen vorkommen.
+- Die Länderpakete kombinieren redaktionelle Begriffe und ausgewählte, lokalisierte Orts- und Landschaftsnamen aus [GeoNames](https://www.geonames.org/). Die Ortsnamen stammen aus den [Länderdateien](https://download.geonames.org/export/dump/) unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Deutsch, Türkisch und Englisch sind durchgehend vorhanden. Eigennamen und lokale Bezeichnungen bleiben teilweise identisch. Geläufige übersetzbare Sachbegriffe und Titel sind lokalisiert.
 
 Die Pakete sind eine Auswahl für Ratespiele. Sie bilden kein vollständiges Bild eines Landes ab und behaupten nicht, dass alle Menschen dort dieselben Bräuche, Gerichte oder Vorlieben teilen. Geteilte Traditionen dürfen in mehreren Ländern vorkommen. Die groben Bereichsbezeichnungen dienen der Navigation; insbesondere transkontinentale Länder lassen sich nicht auf einen einzigen Kulturraum reduzieren.
@@ -65,4 +65,4 @@ Fanpakete enthalten Namen und kurze Spielbegriffe. Die enthaltenen Emojis sind a
 
 ## Prüfung
 
-`node --check worlds.js` ist erfolgreich. Anschließend wurden alle drei Sprachversionen auf eindeutige Deck-IDs, mindestens 24 Einträge, leere Übersetzungen, verbliebene Trenner und Dubletten innerhalb eines Decks geprüft. Die Prüfung kontrollierte außerdem unabhängige Wortarrays und die Auswahl mit einem regionalen Sprachtag. Nach der redaktionellen Korrektur sind diese Prüfungen erneut auszuführen, wenn neue Inhalte dazukommen.
+Die Katalogprüfung zählt die spielbaren Karten nach Normalisierung und Duplikatabgleich in Deutsch, Türkisch und Englisch. Die Editionsprüfung umfasst alle 136 offiziellen Pakete, die drei Sperrwörter jeder Wörterfallenkarte sowie eigene Begriffe, Sprachwechsel und erneutes Öffnen.

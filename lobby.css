@@ -41,3 +41,15 @@
 @media(max-width:980px){.kp-culture-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.kp-culture-item{grid-template-columns:minmax(0,1fr) 40px}.kp-culture-pick{min-height:70px}.kp-culture-art{width:38px}.kp-culture-grid{gap:9px}}
 @media(max-width:460px){.kp-culture-item{grid-template-columns:minmax(0,1fr) 44px}.kp-culture-pick{flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 0 8px 10px;gap:4px}.kp-culture-wording strong{font-size:.84rem}.kp-culture-art{width:41px}.kp-culture-edit{align-self:start;min-height:44px}.kp-culture-head{align-items:flex-start}.kp-culture-shelf{padding:11px}}
+
+.kp-edition-button{white-space:nowrap;display:inline-flex;align-items:center;gap:.45rem}
+.kp-plans{display:grid;gap:12px}
+.kp-plans section{padding:16px;border:1px solid #e1d8ee;border-radius:16px;background:#faf7fd;color:#392547}
+.kp-plans .kp-pro-plan{background:#f4ecff;border-color:#c3a5e8}
+.kp-plans h3{margin:0 0 6px;font-size:1.28rem}
+.kp-plans small{display:inline-block;font-weight:850;color:#5a3877}
+.kp-plans p{margin:8px 0;line-height:1.45}
+#kp-code-form{display:grid;gap:8px;margin-top:12px}
+#kp-code-form label{font-weight:850}
+#kp-license-code{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #bca3d3;border-radius:10px;background:white;color:#392547}
+#kp-code-form .kp-plan-status:empty{display:none}

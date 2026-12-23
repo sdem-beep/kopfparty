@@ -120,6 +120,7 @@ window.KopfApp = (() => {
         T('Öffne das Spiel einmal vollständig mit Internet. Danach bestätigt die Startseite „Offline bereit“.','Oyunu bir kez internetle tamamen aç. Hazır olduğunda ana sayfada “Çevrimdışı hazır” yazar.','Open the game fully while online. The home screen will confirm when it is ready offline.')}</p>
       <p><strong>${T('Deine Daten bleiben auf deinem Gerät','Verilerin cihazında kalır','Your data stays on this device')}</strong>
       ${T('Figuren, Namen, Themenmischungen und der letzte Spielstand werden lokal gespeichert. Beim Löschen der Browserdaten gehen diese Angaben verloren. Sichere eigene Wortpakete über „Meine Pakete“.','Karakterler, isimler, konu seçimleri ve son oyun yerel olarak kaydedilir. Tarayıcı verileri silinirse bunlar da silinir. Kendi kelime paketlerini “Paketlerim” bölümünden yedekle.','Characters, names, topic mixes and your last game are stored locally. Clearing browser data removes them. Back up your custom words through My packs.')}</p>
+      <p class="kp-private-note">${T('Ortsnamen ausgewählt, übersetzt und bearbeitet nach','Yer adları seçilirken, çevrilirken ve uyarlanırken kullanılan kaynak:','Place names selected, translated and adapted from')} <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
       <p class="kp-private-note">${T('Diese installierbare Web-App ist die aktuelle Spielversion. Eine kostenpflichtige Veröffentlichung in den App-Stores ist noch nicht erfolgt.','Bu yüklenebilir web uygulaması güncel oyun sürümüdür. Ücretli mağaza yayını henüz yapılmadı.','This installable web app is the current game. A paid app-store release has not happened yet.')}</p>
       </div>`,`${deferredInstall?button('installApp',T('App installieren','Uygulamayı yükle','Install app'),'btn full','plus'):''}${registration?.waiting?button('updateApp',T('Neue Version laden','Yeni sürümü yükle','Load new version'),'btn secondary full'):''}`);
   }
@@ -148,5 +149,6 @@ window.KopfApp = (() => {
     }).catch(()=>{});
   }
   KopfSession.renderResume();refreshStatus();
+  window.KopfEdition?.restore();
   return {refreshStatus,info};
 })();

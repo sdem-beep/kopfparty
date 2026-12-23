@@ -24,9 +24,9 @@ Menschen, Tiere und Monster haben illustrierte 3D-Porträts. Für Menschen färb
 
 Unter „Beliebt“ stehen neun alphabetisch geordnete Kultur-Specials. Ein Thema antippen oder mit „Kultur-Mix wählen“ alle neun kombinieren. Der [Direkteinstieg in die Kulturen](https://sdem-beep.github.io/kopfparty/#kulturen) öffnet die vollständige Auswahl mit Kulturthemen und 88 Länderpaketen. Sprache und Region sind frei wählbar.
 
-Die 88 Länderpakete, neun Kultur-Specials und 16 Fanpakete umfassen 3.288 Karteneinträge auf Deutsch, 3.321 auf Türkisch und 3.304 auf Englisch. Überschneidungen zwischen passenden Themen sind möglich. Der allgemeine „Bunte Mix“ lässt sich im Editor um einzelne Pakete erweitern.
+Kopfparty Free enthält alle acht Spiele und 30 Begriffe je offiziellem Paket. Pro öffnet sämtliche Wortpakete in Deutsch, Türkisch und Englisch mit einer Freischaltung. Die 88 Länder-, neun Kultur- und 16 Fanpakete bieten jeweils 134 Begriffe pro Sprache. Auch die 13 Standardpakete haben 134 Begriffe, das englische Kinderpaket behält seine 137. Eigene Begriffe, Filter und gespeicherte Profile sind in beiden Editionen verfügbar.
 
-Wörterfallen besitzt 131 vorbereitete Karten je Sprache in zehn Themen. Das Thema „Kulturen der Welt“ enthält 16 Karten mit je drei verbotenen Wörtern. Einzelne Karten lassen sich ausblenden. Freie Wortergänzungen ohne passende Verbotswörter werden nicht als Wörterfallen-Karten übernommen.
+Wörterfallen bietet zehn Pakete mit jeweils 30 Karten in Free und 134 in Pro. Jede Karte enthält ein Zielwort und drei dazugehörige Sperrwörter. Das Spiel berücksichtigt die gespeicherten Ausschlüsse. Ein persönlicher Pro-Code lässt sich unter „Pro ansehen“ einlösen und nach einem Gerätewechsel erneut verwenden. Die Web-App führt keine Zahlungen aus. Der vollständige Katalog liegt als verschlüsseltes Datenpaket vor.
 
 Quellen und Inhaltsstruktur: [docs/world-content.md](docs/world-content.md).
 

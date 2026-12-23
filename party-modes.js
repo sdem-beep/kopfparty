@@ -155,6 +155,8 @@ cultures|Lavash;Brot;Dünn;Ofen|Lavaş;Ekmek;İnce;Fırın|Lavash;Bread;Thin;Ove
 
   const rows = bank.trim().split('\n').map(line => line.split('|'));
   function getCards(language = 'de') {
+    if(window.KopfEdition) return Object.entries(window.KopfEdition.traps(language)).flatMap(([id,cards]) =>
+      cards.map(([word,a,b,c,key]) => ({word,forbidden:[a,b,c],key,id:'trap_'+id,title:tr(categories[id],language)})));
     return rows.map((row, i) => {
       const words = tr(row.slice(1), language).split(';');
       return {word: words[0], forbidden: words.slice(1), id: 'trap_' + row[0], title: tr(categories[row[0]], language), key: 'trap_' + i};
@@ -463,5 +465,5 @@ cultures|Lavash;Brot;Dünn;Ofen|Lavaş;Ekmek;İnce;Fırın|Lavash;Bread;Thin;Ove
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   window.addEventListener('pagehide',()=>{pause();save();});
-  return {start,help,stop,getCards,snapshot,restore,getSaved,resumeSaved,types:TYPES.slice(),cardCount:rows.length};
+  return {start,help,stop,getCards,snapshot,restore,getSaved,resumeSaved,types:TYPES.slice(),get cardCount(){return getCards('de').length}};
 })();
