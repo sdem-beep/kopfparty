@@ -5,7 +5,7 @@ window.KopfHumanPortrait = (() => {
   const size=216;
   const styles=['short','long','wavy','curly','afro','braids','bun','bald','pixie','sidepart','hijab'];
   // Left iris, right iris, and centre of the smile in each square of the studio sheet.
-  const anchors=[
+  const diverseAnchors=[
     [.414,.469,.612,.466,.519,.663],[.401,.474,.612,.470,.511,.655],[.408,.475,.617,.468,.522,.655],
     [.410,.469,.617,.462,.522,.650],[.418,.515,.617,.509,.524,.686],[.407,.454,.615,.451,.519,.637],
     [.413,.520,.612,.515,.516,.691],[.396,.447,.607,.444,.502,.648],[.399,.485,.633,.479,.523,.664],
@@ -26,6 +26,24 @@ window.KopfHumanPortrait = (() => {
   const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
   const blend=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
 
+  const sheets={
+    diverse:{src:'assets/human-studio.webp',anchors:diverseAnchors},
+    female:{src:'assets/human-studio-female.webp',anchors:[
+      [.414,.468,.610,.467,.517,.658],[.406,.469,.608,.467,.515,.658],[.414,.472,.613,.468,.525,.658],
+      [.415,.468,.612,.464,.523,.658],[.421,.497,.613,.492,.521,.677],[.411,.458,.609,.455,.515,.647],
+      [.416,.498,.610,.494,.518,.678],[.402,.460,.606,.455,.506,.653],[.412,.469,.620,.466,.517,.659],
+      [.411,.461,.613,.456,.519,.659],[.404,.461,.611,.456,.515,.654]
+    ]},
+    male:{src:'assets/human-studio-male.webp',anchors:[
+      [.413,.449,.605,.447,.522,.657],[.407,.448,.596,.448,.511,.657],[.408,.449,.595,.447,.506,.657],
+      [.405,.448,.594,.448,.510,.656],[.415,.458,.601,.457,.518,.662],[.408,.444,.597,.448,.506,.657],
+      [.408,.453,.593,.457,.506,.660],[.403,.443,.598,.446,.495,.657],[.415,.443,.602,.446,.513,.659],
+      [.407,.445,.596,.445,.507,.660],[.404,.443,.593,.444,.510,.655]
+    ]}
+  };
+  const sheetFor=p=>sheets[p.gender]||sheets.diverse;
+  const anchorFor=p=>sheetFor(p).anchors[index(p)];
+
   function headWidth(y,face){
     const jaw=clamp(1-Math.abs(y-.72)/.25);
     return 1+(face[0]-1)*clamp(1-Math.abs(y-.52)/.51)+face[2]*jaw*jaw;
@@ -34,7 +52,7 @@ window.KopfHumanPortrait = (() => {
     return y+(y-.46)*(face[1]-1)*clamp(1-Math.abs(y-.56)/.47);
   }
   function landmarks(p){
-    const face=faces[p.face]||faces.oval,[lx,ly,rx,ry,mx,my]=anchors[index(p)];
+    const face=faces[p.face]||faces.oval,[lx,ly,rx,ry,mx,my]=anchorFor(p);
     const nx=(lx+rx)/2, ny=(ly+ry)/4+my/2-.003;
     const projectX=(x,y)=>.5+(x-.5)*headWidth(y,face);
     return {lx:projectX(lx,ly),ly:forwardY(ly,face),rx:projectX(rx,ry),ry:forwardY(ry,face),
@@ -103,7 +121,7 @@ window.KopfHumanPortrait = (() => {
   function paint(p,raw,n=size){
     const face=faces[p.face]||faces.oval, eye=eyes[p.eyes]||eyes.almond, nose=noses[p.nose]||noses.soft;
     const mouth=mouths[p.mouth]||mouths.smile, brow=brows[p.brows]||brows.soft;
-    const anchor=anchors[index(p)],source=colourCell(p,raw,n,anchor),out=new Uint8ClampedArray(source.length);
+    const anchor=anchorFor(p),source=colourCell(p,raw,n,anchor),out=new Uint8ClampedArray(source.length);
     const [lx,ly,rx,ry,mx,my]=anchor,nx=(lx+rx)/2,ny=(ly+ry)/4+my/2-.003, eyeMid=(lx+rx)/2;
     for(let row=0;row<n;row++){
       const y=(row+.5)/n;
@@ -139,33 +157,38 @@ window.KopfHumanPortrait = (() => {
   }
 
   const cells=new Map(), rendered=new Map();
-  let sheet;
-  function loadSheet(){
-    if(!sheet) sheet=new Promise((resolve,reject)=>{
-      const img=new Image();
-      img.onload=()=>resolve(img);
-      img.onerror=()=>{sheet=null;reject(new Error('Portrait image unavailable'));};
-      img.src='assets/human-studio.webp';
-    });
-    return sheet;
+  const images=new Map();
+  function loadSheet(src){
+    if(!images.has(src)){
+      const loading=new Promise((resolve,reject)=>{
+        const img=new Image();
+        img.onload=()=>resolve(img);
+        img.onerror=()=>reject(new Error('Portrait image unavailable'));
+        img.src=src;
+      });
+      images.set(src,loading);
+      loading.catch(()=>images.delete(src));
+    }
+    return images.get(src);
   }
   function canvas(){
     const node=document.createElement('canvas');node.width=size;node.height=size;return node;
   }
-  function sourceCell(img,id){
-    if(cells.has(id))return cells.get(id);
+  function sourceCell(img,p){
+    const id=index(p),key=sheetFor(p).src+'#'+id;
+    if(cells.has(key))return cells.get(key);
     const ctx=canvas().getContext('2d',{willReadFrequently:true});
     const sw=img.naturalWidth/4,sh=img.naturalHeight/3;
     ctx.drawImage(img,(id%4)*sw,Math.floor(id/4)*sh,sw,sh,0,0,size,size);
     const pixels=ctx.getImageData(0,0,size,size).data;
-    cells.set(id,pixels);return pixels;
+    cells.set(key,pixels);return pixels;
   }
   function baked(p,img){
-    const key=[p.headwear==='hijab'?'hijab':p.hair,p.skin,p.face,p.eyes,p.nose,p.mouth,p.brows,p.hairColor,
+    const key=[p.gender,p.headwear==='hijab'?'hijab':p.hair,p.skin,p.face,p.eyes,p.nose,p.mouth,p.brows,p.hairColor,
       p.eyeColor,p.outfitColor,p.headwearColor,p.glasses,p.facialHair,p.freckles].join('|');
     if(rendered.has(key))return rendered.get(key);
     const node=canvas(),ctx=node.getContext('2d'),image=ctx.createImageData(size,size);
-    image.data.set(paint(p,sourceCell(img,index(p))));ctx.putImageData(image,0,0);
+    image.data.set(paint(p,sourceCell(img,p)));ctx.putImageData(image,0,0);
     ctx.scale(size,size);
     window.KopfAvatarDetails.draw(ctx,p,landmarks(p));
     if(rendered.size>=40)rendered.delete(rendered.keys().next().value);
@@ -195,7 +218,7 @@ window.KopfHumanPortrait = (() => {
     class HumanAvatar extends HTMLElement{
       connectedCallback(){
         if(this.dataset.loaded)return;
-        loadSheet().then(img=>{
+        loadSheet(sheetFor(JSON.parse(this.dataset.look)).src).then(img=>{
           if(!this.isConnected||this.dataset.loaded)return;
           pending.set(this,img);
           if(!frame)frame=requestAnimationFrame(paintPending);
