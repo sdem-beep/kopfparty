@@ -4,10 +4,11 @@ Redaktioneller Stand: 23. Dezember 2026. Datenquelle: `worlds.js`.
 
 ## Umfang
 
-- 80 eigenständige Länderpakete: 31 im Bereich Europa, 15 arabischsprachige Länder, 17 im Bereich Asien, 7 weitere afrikanische Länder, 8 in Amerika und 2 in Ozeanien.
+- 88 Länderpakete in sechs Navigationsregionen (31 Europa, 15 Nordafrika und Naher Osten, 19 Asien, 9 Afrika, 10 Amerika, 4 Ozeanien).
 - Mindestens 24 Begriffe pro Land. Ausgebaut sind insbesondere Japan (50), Albanien (32), Kosovo (28), die Türkei (32) und Palästina (28).
+- Acht Kultur-Specials mit je 24 Begriffen zu albanischer, arabischer, kurdischer, japanischer, koreanischer und Māori-Kultur sowie zu Musik in Westafrika und Musik und Tanz in der Karibik. Die Kultur-Specials sind unter „Beliebt“ und im Reiter „Länder & Kulturen“ direkt auswählbar.
 - 16 Pakete für Anime, Manga und Animation: allgemeine Anime/Manga-Begriffe, Animefiguren, Naruto, One Piece, Dragon Ball, Sailor Moon, Studio Ghibli, Pokémon, Demon Slayer, Attack on Titan, Spy × Family, Jujutsu Kaisen, Disneyfiguren, Pixarfiguren, Cartoonfiguren und weitere Animationsfilme.
-- Zusammen 2.771 Einträge je Sprache: 1.986 in Länderpaketen und 785 in Fanpaketen. Das sind Karteneinträge, keine 2.771 weltweit unterschiedlichen Konzepte. Ein Begriff kann zu mehreren passenden Paketen gehören.
+- Zusammen 3.187 Karteneinträge je Sprache, davon 2.210 in Länderpaketen, 192 in Kultur-Specials und 785 in Fanpaketen. Ein Begriff kann zu mehreren passenden Paketen gehören.
 - Deutsch, Türkisch und Englisch sind durchgehend vorhanden. Eigennamen und lokale Bezeichnungen bleiben teilweise identisch. Geläufige übersetzbare Sachbegriffe und Titel sind lokalisiert.
 
 Die Pakete sind eine Auswahl für Ratespiele. Sie bilden kein vollständiges Bild eines Landes ab und behaupten nicht, dass alle Menschen dort dieselben Bräuche, Gerichte oder Vorlieben teilen. Geteilte Traditionen dürfen in mehreren Ländern vorkommen. Die groben Bereichsbezeichnungen dienen der Navigation; insbesondere transkontinentale Länder lassen sich nicht auf einen einzigen Kulturraum reduzieren.
@@ -22,11 +23,11 @@ window.KopfWorlds.countries;
 window.KopfWorlds.stats();
 ```
 
-`getDecks(lang)` liefert neue Objekte mit den Feldern `id`, `title`, `color`, `words`, `icon`, `section`, `region`, `searchNames`. Einträge haben stabile IDs mit `country_` oder `fan_`. `section` ist `countries` oder `popculture`. Ungültige Sprachen fallen auf Deutsch zurück. Die Wortarrays werden pro Aufruf neu erzeugt, damit Änderungen im Spiel die Quelldaten nicht überschreiben.
+`getDecks(lang)` liefert neue Objekte mit den Feldern `id`, `title`, `color`, `words`, `icon`, `section`, `region`, `searchNames`. Einträge haben stabile IDs mit `country_`, `culture_` oder `fan_`. Die Bereiche heißen `countries`, `cultures` und `popculture`. Ungültige Sprachen fallen auf Deutsch zurück. Die Wortarrays werden pro Aufruf neu erzeugt, damit Änderungen im Spiel die Quelldaten nicht überschreiben.
 
 `countries` enthält eingefrorene Metadaten: `id`, `icon`, `region`, `titles: {de,tr,en}`, `wordCount` und `searchNames`. Die Regionalgruppen lauten `europe`, `mena`, `asia`, `africa`, `americas` und `oceania`. Fanpakete verwenden `anime` oder `animation`.
 
-`stats()` liefert `countryCount`, `fanCount`, `deckCount`, `totalWords`, `minCountryWords` und `languages`. `totalWords` zählt Karteneinträge je Sprache, einschließlich sinnvoller Überschneidungen zwischen Paketen.
+`stats()` liefert `countryCount`, `cultureCount`, `fanCount`, `deckCount`, `totalWords`, `minCountryWords` und `languages`. `totalWords` zählt Karteneinträge je Sprache, einschließlich sinnvoller Überschneidungen zwischen Paketen.
 
 ## Gezielte Quellenprüfung
 
@@ -48,6 +49,11 @@ Die Wortauswahl wurde selbst zusammengestellt. Bei spezifischen Kulturbegriffen 
 | Saudi-arabische Speisen | [Saudipedia: Saudi dishes](https://saudipedia.com/en/what-is-the-most-famous-saudi-dish), [Saudi Culinary Arts Commission: Gastronomy Tourism](https://culinary.moc.gov.sa/-/media/Project/Ministries/Commission/culinaryarts/Culinary-Arts-Books/CAC-Gastronomy-Tourism-Book.pdf) |
 | Ghanas regionale Speisen, Kente und weitere Kulturformen | [Ghana National Commission on Culture: Regional Representation](https://ghanaculture.gov.gh/regional-representation-and-diversity/), [Visit Ghana: Kente Village](https://visitghana.com/adanwomse-kente-village/) |
 | Indonesische Gerichte und Angklung | [Indonesia Travel: Food](https://www.indonesia.travel/us/en/travel-ideas/gastronomy/don-t-leave-indonesia-before-you-get-a-taste-of-these-12-favorite-local-foods), [Indonesia Travel: Angklung](https://www.indonesia.travel/id/id/travel-ideas/culture/angklung) |
+| Albanische Kleidung und Tanz, arabische Puppenkunst, kurdische Erzähltraditionen | [UNESCO · Xhubleta](https://ich.unesco.org/en/USL/xhubleta-skills-craftsmanship-and-forms-of-usage-01880), [UNESCO · K’cimi](https://ich.unesco.org/en/RL/k-cimi-dancing-of-tropoje-01881), [UNESCO · Al-Aragoz](https://ich.unesco.org/en/USL/traditional-hand-puppetry-01376), [Kurdisches Institut · Dengbêj](https://institutkurdi.ch/en/dengbej-and-storytelling) |
+| Japanischer Alltag, koreanische Spiele, Māori-Spiele | [Web Japan · Ekiben](https://web-japan.org/trends/11_culture/pop130304.html), [Seoul Metropolitan Government](https://english.seoul.go.kr/service/amusement/traditional-culture/1-overview-of-traditional-culture/), [Te Ara · Ngā tākaro](https://teara.govt.nz/en/traditional-maori-games-nga-takaro/page-5) |
+| Musik in Westafrika und der Karibik | [Smithsonian Folkways · Gambia](https://folkways.si.edu/gambias-music-vol-1/world/album/smithsonian), [UNESCO · Morna](https://ich.unesco.org/en/RL/morna-musical-practice-of-cabo-verde-01469), [UNESCO · Compas](https://ich.unesco.org/en/RL/the-compas-of-haiti-02273), [Vereinte Nationen · Steelpan](https://www.un.org/en/observances/steelpan-day) |
+| Jamaika, Trinidad und Tobago, Ruanda und Madagaskar | [Visit Jamaica · Musik](https://www.visitjamaica.com/discover-jamaica/music-culture/music/), [Visit Trinidad · Küche](https://visittrinidad.tt/things-to-do/cuisine/), [Visit Rwanda · Kultur](https://visitrwanda.com/interests/rwandan-culture-and-traditions/), [UNESCO · Hiragasy](https://ich.unesco.org/en/RL/hiragasy-a-performing-art-of-the-central-highlands-of-madagascar-01740) |
+| Fidschi, Samoa, Nepal und Armenien | [Tourism Fiji · Lovo](https://www.fiji.travel/things-to-do/local-eats/all-about-lovo), [Samoa Tourism · Tanz](https://www.samoa.travel/discover/our-culture/dance/), [Nepal Tourism Board · Tihar](https://ntb.gov.np/en/tihar), [Armenia Travel · Musikinstrumente](https://armenia.travel/articles/armenian-music-instruments/) |
 | Naruto-Namen | [Naruto Official Site](https://naruto-official.com/de/anime/naruto1) |
 | One-Piece-Namen | [Official anime site](https://the-one-piece.net/en/), [One Piece character directory](https://one-piece.com/character/zoro/) |
 | Dragon-Ball-Namen | [Dragon Ball Official Site](https://en.dragon-ball-official.com/news/01_3929.html) |

@@ -17,6 +17,7 @@ window.KopfPartyModes = (() => {
     football: ['Sport','Spor','Sport'],
     everyday: ['Alltag','Günlük Yaşam','Everyday Life'],
     fairy: ['Märchen & Figuren','Masallar & Karakterler','Tales & Characters'],
+    cultures: ['Kulturen der Welt','Dünya kültürleri','World cultures'],
     fan_anime: ['Anime-Figuren','Anime Karakterleri','Anime Characters']
   };
   // Category | German word + 3 forbidden words | Turkish | English.
@@ -134,7 +135,23 @@ fan_anime|Totoro;Wald;Ghibli;Nachbar|Totoro;Orman;Ghibli;Komşu|Totoro;Forest;Gh
 fan_anime|Tanjiro;Demon Slayer;Nezuko;Schwert|Tanjiro;Demon Slayer;Nezuko;Kılıç|Tanjiro;Demon Slayer;Nezuko;Sword
 fan_anime|Sasuke;Naruto;Uchiha;Sharingan|Sasuke;Naruto;Uchiha;Sharingan|Sasuke;Naruto;Uchiha;Sharingan
 fan_anime|Zoro;One Piece;Schwerter;Grün|Zoro;One Piece;Kılıç;Yeşil|Zoro;One Piece;Swords;Green
-fan_anime|Doraemon;Roboter;Katze;Blau|Doraemon;Robot;Kedi;Mavi|Doraemon;Robot;Cat;Blue`;
+fan_anime|Doraemon;Roboter;Katze;Blau|Doraemon;Robot;Kedi;Mavi|Doraemon;Robot;Cat;Blue
+cultures|Dabke;Tanz;Reihe;Stampfen|Debke;Dans;Sıra;Ayak vurmak|Dabke;Dance;Line;Stamping
+cultures|Origami;Papier;Falten;Kranich|Origami;Kâğıt;Katlamak;Turna|Origami;Paper;Folding;Crane
+cultures|Byrek;Teig;Füllung;Backen|Börek;Yufka;İç harç;Fırın|Byrek;Pastry;Filling;Bake
+cultures|Steelpan;Trinidad;Metall;Schlägel|Çelik davul;Trinidad;Metal;Tokmak|Steelpan;Trinidad;Metal;Mallet
+cultures|Yutnori;Stäbe;Spielbrett;Korea|Yutnori;Çubuk;Oyun tahtası;Kore|Yutnori;Sticks;Board;Korea
+cultures|Reggae;Jamaika;Musik;Bob Marley|Reggae;Jamaika;Müzik;Bob Marley|Reggae;Jamaica;Music;Bob Marley
+cultures|Couscous;Grieß;Dämpfen;Maghreb|Kuskus;İrmik;Buhar;Mağrip|Couscous;Semolina;Steam;Maghreb
+cultures|Bento;Japan;Box;Mittagessen|Bento;Japonya;Kutu;Öğle yemeği|Bento;Japan;Box;Lunch
+cultures|Duduk;Armenien;Holz;Blasen|Duduk;Ermenistan;Ahşap;Üflemek|Duduk;Armenia;Wood;Blow
+cultures|Piñata;Süßigkeiten;Schlagen;Fest|Pinyata;Şekerleme;Vurmak;Parti|Piñata;Sweets;Hit;Party
+cultures|Hāngi;Erde;Steine;Garen|Hāngi;Toprak;Taşlar;Pişirmek|Hāngi;Earth;Stones;Cooking
+cultures|Oud;Saiten;Laute;Zupfen|Ud;Tel;Mızrap;Çalgı|Oud;Strings;Lute;Pluck
+cultures|Balafon;Holz;Klangstäbe;Schlägel|Balafon;Ahşap;Çubuklar;Tokmak|Balafon;Wood;Keys;Mallets
+cultures|Furoshiki;Tuch;Einwickeln;Japan|Furoshiki;Kumaş;Sarmak;Japonya|Furoshiki;Cloth;Wrapping;Japan
+cultures|K-Pop;Korea;Musik;Choreografie|K-Pop;Kore;Müzik;Koreografi|K-pop;Korea;Music;Choreography
+cultures|Lavash;Brot;Dünn;Ofen|Lavaş;Ekmek;İnce;Fırın|Lavash;Bread;Thin;Oven`;
 
   const rows = bank.trim().split('\n').map(line => line.split('|'));
   function getCards(language = 'de') {

@@ -22,11 +22,11 @@ Menschen und Tiere werden als eigene SVG-Grafiken im Browser gezeichnet. Die zw�
 
 ## Themen
 
-Neben den bisherigen 14 Grundkategorien stehen 80 Länderpakete und 16 zusätzliche Fanpakete bereit. Deutsch, Türkisch und Englisch sind als Oberflächen- und Wortlistensprachen verfügbar. Ein Länderpaket ist keine zusätzliche Oberflächensprache.
+Unter „Beliebt“ stehen acht Kultur-Specials mit je 24 Begriffen. Ein Thema antippen oder mit „Kultur-Mix wählen“ alle acht kombinieren. Der [Direkteinstieg in die Kulturen](https://sdem-beep.github.io/kopfparty/#kulturen) öffnet die vollständige Auswahl mit Kulturthemen und 88 Länderpaketen. Sprache und Region sind frei wählbar.
 
-Die neuen Länder- und Fanpakete enthalten 2.771 Einträge je Sprache; gleiche Begriffe können in mehreren Themen vorkommen. Eine Auswahl wird beim Spielstart nach Begriffen zusammengeführt. Im allgemeinen Standardmix sind die vertiefenden Länder-/Fanpakete zunächst nicht enthalten; sie lassen sich gezielt auswählen oder im Editor zum Mix hinzufügen.
+Die 88 Länderpakete, acht Kultur-Specials und 16 Fanpakete umfassen 3.187 Karteneinträge je Sprache. Überschneidungen zwischen passenden Themen sind möglich. Der allgemeine „Bunte Mix“ lässt sich im Editor um einzelne Pakete erweitern.
 
-Wörterfallen besitzt 115 vorbereitete Karten je Sprache in neun Themen, mit jeweils drei verbotenen Wörtern. Diese Karten können ausgeblendet werden. Freie Wortergänzungen ohne passende Verbotswörter werden nicht als Wörterfallen-Karten übernommen.
+Wörterfallen besitzt 131 vorbereitete Karten je Sprache in zehn Themen. Das Thema „Kulturen der Welt“ enthält 16 Karten mit je drei verbotenen Wörtern. Einzelne Karten lassen sich ausblenden. Freie Wortergänzungen ohne passende Verbotswörter werden nicht als Wörterfallen-Karten übernommen.
 
 Quellen und Inhaltsstruktur: [docs/world-content.md](docs/world-content.md).
 

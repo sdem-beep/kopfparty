@@ -20,6 +20,7 @@
     raw.push({id, icon, region, titles, terms, section, extra:extra || []});
   }
   function c(id, icon, region, title, list, extra) { add('country_' + id, icon, region, title, list, 'countries', extra); }
+  function k(id, icon, region, title, list, extra) { add('culture_' + id, icon, region, title, list, 'cultures', extra); }
   function f(id, icon, title, list, extra, region) { add('fan_' + id, icon, region || 'anime', title, list, 'popculture', extra); }
 
   // Europe, including countries with cultural and geographical links to Asia.
@@ -114,6 +115,231 @@
   c('au','🇦🇺','oceania','Australien~Avustralya~Australia',`Sydney|Melbourne~Melburn~Melbourne|Brisbane|Perth|Canberra|Great Barrier Reef~Büyük Set Resifi~Great Barrier Reef|Uluru|Opernhaus Sydney~Sidney Opera Binası~Sydney Opera House|Lamington~Lamington keki~Lamington|Pavlova|Meat Pie~Etli turta~Meat pie|Damper~Damper ekmeği~Damper bread|Anzac-Keks~Anzak bisküvisi~Anzac biscuit|Vegemite|Barramundi|Macadamianuss~Makademya fındığı~Macadamia nut|Didgeridoo~Dijeridu~Didgeridoo|Bumerang~Bumerang~Boomerang|Surfbrett~Sörf tahtası~Surfboard|Australian Football~Avustralya futbolu~Australian rules football|Koala|Wombat~Vombat~Wombat|Känguru~Kanguru~Kangaroo|Eukalyptus~Okaliptüs~Eucalyptus`);
   c('nz','🇳🇿','oceania','Neuseeland~Yeni Zelanda~New Zealand',`Wellington|Auckland|Christchurch|Queenstown|Rotorua|Milford Sound|Aoraki Mount Cook~Aoraki Cook Dağı~Aoraki Mount Cook|Lake Tekapo~Tekapo Gölü~Lake Tekapo|Hāngī|Pavlova|Hokey Pokey-Eis~Hokey pokey dondurması~Hokey pokey ice cream|Kūmara|Rewena-Brot~Rewena ekmeği~Rewena bread|Feijoa~Kaymak ağacı meyvesi~Feijoa|Mānuka-Honig~Manuka balı~Mānuka honey|Kiwi-Frucht~Kivi meyvesi~Kiwi fruit|Haka|Poi~Poi topları~Poi balls|Waka~Waka kanosu~Waka canoe|Pounamu|Hongi|Silberfarn~Gümüş eğreltiotu~Silver fern|Kiwi-Vogel~Kivi kuşu~Kiwi bird|Rugby~Ragbi~Rugby`);
 
+  c('jm','🇯🇲','americas','Jamaika~Jamaika~Jamaica',`Kingston|Montego Bay|Negril|Ocho Rios|Blue Mountains|Dunn’s River Falls|Trench Town|Jerk-Hähnchen~Jerk usulü tavuk~Jerk chicken|Ackee und Salzfisch~Aki meyvesi ve tuzlu balık~Ackee and saltfish|Jamaikanische Pastete~Jamaika usulü etli börek~Jamaican beef patty|Rice and Peas~Fasulyeli pilav~Rice and peas|Geröstete Brotfrucht~Közlenmiş ekmek meyvesi~Roasted breadfruit|Scotch-Bonnet-Chili~Scotch bonnet biberi~Scotch bonnet pepper|Blue-Mountain-Kaffee~Blue Mountain kahvesi~Blue Mountain coffee|Reggae|Ska|Rocksteady|Dancehall|Dub-Musik~Dub müziği~Dub music|Bob Marley|Jimmy Cliff|Usain Bolt|Shelly-Ann Fraser-Pryce|Jamaikanisches Bobteam~Jamaika kızak takımı~Jamaican bobsleigh team|Domino spielen~Domino oynamak~Playing dominoes|Bambusfloß~Bambu sal~Bamboo raft|Kricket~Kriket~Cricket|Sound System~Ses sistemi~Sound system`);
+  c('tt','🇹🇹','americas','Trinidad und Tobago~Trinidad ve Tobago~Trinidad and Tobago',`Port of Spain|Scarborough auf Tobago~Tobago’nun Scarborough kenti~Scarborough, Tobago|Maracas Bay~Maracas Koyu~Maracas Bay|Pigeon Point|Buccoo Reef~Buccoo Resifi~Buccoo Reef|Asphaltsee von La Brea~La Brea Asfalt Gölü~La Brea Pitch Lake|Nylon Pool|Doubles mit Kichererbsen~Nohutlu doubles~Chickpea doubles|Buss-up-shut-Roti~Buss-up-shut rotisi~Buss-up-shut roti|Pelau-Reisgericht~Pelau pilavı~Pelau rice dish|Callaloo|Krabben mit Teigklößen~Yengeç ve hamur lokmaları~Crab and dumplings|Gebratene Kochbananen~Kızarmış plantain muzu~Fried plantain|Tamarindenbällchen~Demirhindi topları~Tamarind balls|Steelpan~Çelik davul~Steelpan|Calypso~Kalipso~Calypso|Soca|Tassa-Trommeln~Tassa davulları~Tassa drums|Karneval in Port of Spain~Port of Spain Karnavalı~Port of Spain Carnival|Karnevalskostüm~Karnaval kostümü~Carnival costume|Panorama-Steelbandwettbewerb~Panorama çelik davul yarışması~Panorama steelband competition|Brian Lara|Kolibri~Sinek kuşu~Hummingbird|Scharlachsichler~Kızıl aynak~Scarlet ibis|Ziegenrennen von Buccoo~Buccoo keçi yarışı~Buccoo goat race|Glasbodenboot~Cam tabanlı tekne~Glass-bottom boat|Kricketschläger~Kriket sopası~Cricket bat|Limbo-Tanz~Limbo dansı~Limbo dancing`);
+  c('fj','🇫🇯','oceania','Fidschi~Fiji~Fiji',`Suva|Nadi|Lautoka|Viti Levu|Vanua Levu|Yasawa-Inseln~Yasawa Adaları~Yasawa Islands|Sigatoka-Markt~Sigatoka Pazarı~Sigatoka Market|Lovo-Erdofen~Lovo toprak fırını~Lovo earth oven|Kokoda-Fischsalat~Kokoda balık salatası~Kokoda fish salad|Taro~Gölevez~Taro|Maniok~Manyok~Cassava|Geröstete Süßkartoffel~Közlenmiş tatlı patates~Roasted sweet potato|Kokosmilch~Hindistan cevizi sütü~Coconut milk|Roti-Fladenbrot~Roti ekmeği~Roti flatbread|Meke-Tanz~Meke dansı~Meke dance|Masi-Rindenstoff~Masi ağaç kabuğu kumaşı~Masi barkcloth|Sulu-Wickelrock~Sulu eteği~Sulu wrap|Geflochtene Matte~Hasır örgü~Woven mat|Holzschnitzerei~Ahşap oymacılığı~Wood carving|Fiji Museum~Fiji Müzesi~Fiji Museum|Bula-Gruß~Bula selamı~Bula greeting|Siebener-Rugby~Yedili ragbi~Rugby sevens|Korallenriff~Mercan resifi~Coral reef|Inselfähre~Ada feribotu~Island ferry|Auslegerkanu~Denge şamandıralı kano~Outrigger canoe|Papaya vom Markt~Pazardan papaya~Market papaya|Schnorchelmaske~Şnorkel maskesi~Snorkelling mask|Zuckerrohrfeld~Şeker kamışı tarlası~Sugar cane field`);
+  c('ws','🇼🇸','oceania','Samoa~Samoa~Samoa',`Apia|Upolu|Savaiʻi|To-Sua-Ozeanbecken~To Sua Okyanus Çukuru~To Sua Ocean Trench|Alofaaga-Wasserfontänen~Alofaaga su püskürtme delikleri~Alofaaga Blowholes|Lalomanu Beach~Lalomanu Plajı~Lalomanu Beach|Fugalei-Markt~Fugalei Pazarı~Fugalei Market|Umu-Steinofen~Umu taş fırını~Umu stone oven|Palusami|Oka-Fischsalat~Oka balık salatası~Oka fish salad|Brotfrucht~Ekmek meyvesi~Breadfruit|Taroblätter~Gölevez yaprakları~Taro leaves|Kokoscreme~Hindistan cevizi kreması~Coconut cream|Koko-Samoa-Kakao~Koko Samoa kakaosu~Koko Samoa|Fale-Haus~Fale evi~Fale house|Siva-Tanz~Siva dansı~Siva dance|Siapo-Rindenstoff~Siapo ağaç kabuğu kumaşı~Siapo barkcloth|Pandanuskorb~Pandanus sepeti~Pandanus basket|Fein gewebte Matte~İnce dokunmuş hasır~Fine woven mat|Kirchenchor~Kilise korosu~Church choir|Blumenkette~Çiçek kolyesi~Flower garland|Manu Samoa|Kilikiti~Samoa kriketi~Samoan cricket|Bunter Inselbus~Renkli ada otobüsü~Colourful island bus|Rugbyball~Ragbi topu~Rugby ball|Auslegerkanu~Denge şamandıralı kano~Outrigger canoe|Fähre nach Savaiʻi~Savaiʻi feribotu~Ferry to Savaiʻi|Robert Louis Stevenson`);
+  c('rw','🇷🇼','africa','Ruanda~Ruanda~Rwanda',`Kigali|Huye|Nyanza|Rubavu|Kivusee~Kivu Gölü~Lake Kivu|Nyungwe-Nationalpark~Nyungwe Millî Parkı~Nyungwe National Park|Akagera-Nationalpark~Akagera Millî Parkı~Akagera National Park|Ruandischer Kaffee~Ruanda kahvesi~Rwandan coffee|Teeblätter pflücken~Çay yaprağı toplamak~Picking tea leaves|Gegrillte Fleischspieße~Izgara et şiş~Grilled meat skewers|Kochbananen~Yemeklik muz~Plantains|Süßkartoffeln~Tatlı patates~Sweet potatoes|Bohnen mit Reis~Pirinçli fasulye~Beans and rice|Frische Mango~Taze mango~Fresh mango|Intore-Tanz~Intore dansı~Intore dance|Imigongo-Malerei~Imigongo resmi~Imigongo painting|Agaseke-Korb~Agaseke sepeti~Agaseke basket|Königspalast in Nyanza~Nyanza Kral Sarayı~Nyanza King’s Palace|Inyambo-Langhornrind~Uzun boynuzlu Inyambo sığırı~Inyambo longhorn cattle|Trommelensemble~Davul topluluğu~Drumming ensemble|Kinyarwanda~Kinyarwanda dili~Kinyarwanda|Tour du Rwanda|Berggorilla~Dağ gorili~Mountain gorilla|Baumwipfelpfad~Ağaç tepelerindeki yürüyüş yolu~Canopy walkway|Motorradtaxi~Motosiklet taksi~Motorcycle taxi|Kanu auf dem See~Gölde kano~Lake canoe|Teeterrassen~Çay terasları~Tea terraces|Markt von Kimironko~Kimironko Pazarı~Kimironko Market`);
+  c('mg','🇲🇬','africa','Madagaskar~Madagaskar~Madagascar',`Antananarivo|Antsirabe|Morondava|Nosy Be|Isalo-Nationalpark~Isalo Millî Parkı~Isalo National Park|Baobab-Allee~Baobablar Bulvarı~Avenue of the Baobabs|Tsingy de Bemaraha|Vanilleschote~Vanilya çubuğu~Vanilla pod|Romazava-Eintopf~Romazava yahnisi~Romazava stew|Ravitoto mit Maniokblättern~Manyok yapraklı ravitoto~Ravitoto with cassava leaves|Litschis~Liçi~Lychees|Zimt~Tarçın~Cinnamon|Gewürznelken~Karanfil~Cloves|Reisterrassen~Pirinç terasları~Rice terraces|Hiragasy-Theater~Hiragasy gösterisi~Hiragasy theatre|Valiha-Bambuszither~Valiha bambu çalgısı~Valiha bamboo zither|Raffiatasche~Rafya çanta~Raffia bag|Lamba-Wickeltuch~Lamba örtüsü~Lamba wrap|Zebukarren~Zebu arabası~Zebu cart|Marktstand~Pazar tezgâhı~Market stall|Madagassisch~Malgaşça~Malagasy language|Katta~Halka kuyruklu lemur~Ring-tailed lemur|Chamäleon~Bukalemun~Chameleon|Blattschwanzgecko~Yaprak kuyruklu geko~Leaf-tailed gecko|Fossa|Fingertier~Ay-ay~Aye-aye|Sifaka|Einbaum~Oyma kano~Dugout canoe`);
+  c('np','🇳🇵','asia','Nepal~Nepal~Nepal',`Kathmandu~Katmandu~Kathmandu|Pokhara|Bhaktapur|Lumbini|Phewa-See~Phewa Gölü~Phewa Lake|Mount Everest~Everest Dağı~Mount Everest|Chitwan-Nationalpark~Chitwan Millî Parkı~Chitwan National Park|Momo-Teigtaschen~Momo mantısı~Momo dumplings|Dal Bhat|Sel Roti|Yomari-Teigtasche~Yomari hamur tatlısı~Yomari dumpling|Milchtee~Sütlü çay~Milk tea|Achar-Pickle~Achar turşusu~Achar pickle|Linsensuppe~Mercimek çorbası~Lentil soup|Madal-Trommel~Madal davulu~Madal drum|Sarangi-Streichinstrument~Sarangi çalgısı~Sarangi fiddle|Tihar-Lichterfest~Tihar Işık Bayramı~Tihar festival of lights|Dashain-Fest~Dashain Bayramı~Dashain festival|Gebetsfahnen~Dua bayrakları~Prayer flags|Gebetsmühle~Dua çarkı~Prayer wheel|Pagode~Pagoda~Pagoda|Hängebrücke~Asma köprü~Suspension bridge|Yak~Tibet sığırı~Yak|Trekkingrucksack~Yürüyüş sırt çantası~Trekking backpack|Drachen steigen lassen~Uçurtma uçurmak~Flying a kite|Annapurna~Annapurna~Annapurna|Panzernashorn~Hint gergedanı~Greater one-horned rhino|Flagge mit zwei Wimpeln~İki üçgenli bayrak~Double-pennant flag`);
+  c('am','🇦🇲','asia','Armenien~Ermenistan~Armenia',`Jerewan~Erivan~Yerevan|Gjumri~Gümrü~Gyumri|Dilidschan~Dilican~Dilijan|Sewansee~Sevan Gölü~Lake Sevan|Tempel von Garni~Garni Tapınağı~Garni Temple|Kloster Geghard~Geğard Manastırı~Geghard Monastery|Kaskade von Jerewan~Erivan Çağlayanı~Yerevan Cascade|Lavash-Fladenbrot~Lavaş~Lavash flatbread|Gata-Gebäck~Gata çöreği~Gata pastry|Khorovats-Grillfleisch~Horovats kebabı~Khorovats barbecue|Aprikosen~Kayısı~Apricots|Granatapfel~Nar~Pomegranate|Getrocknete Früchte~Kuru meyve~Dried fruit|Tonir-Lehmofen~Tonir tandırı~Tonir clay oven|Duduk~Duduk~Duduk|Dhol-Trommel~Dhol davulu~Dhol drum|Kotschari-Tanz~Koçari dansı~Kochari dance|Chatschkar-Kreuzstein~Haçkar taşı~Khachkar cross-stone|Armenisches Alphabet~Ermeni alfabesi~Armenian alphabet|Vardavar-Wasserfest~Vardavar su şenliği~Vardavar water festival|Komitas|Schachbrett~Satranç tahtası~Chessboard|Vernissage-Markt~Vernisaj Pazarı~Vernissage Market|Teppichknüpfen~Halı dokumak~Carpet weaving|Basaltsäulen~Bazalt sütunları~Basalt columns|Matenadaran|Berg Aragaz~Aragats Dağı~Mount Aragats|Gegrillte Forelle~Izgara alabalık~Grilled trout`);
+
+  k('albanian', '🪕', 'europe', 'Albanische Kultur~Arnavut kültürü~Albanian culture',
+    `Qeleshe (Filzkappe)~Qeleshe (keçe başlık)~Qeleshe (felt cap)|
+     Xhubleta (Glockenrock)~Xhubleta (çan biçimli etek)~Xhubleta (bell-shaped skirt)|
+     Çifteli (zweisaitige Laute)~Çifteli (iki telli çalgı)~Çifteli (two-stringed lute)|
+     Lahuta (Streichlaute)~Lahuta (yaylı çalgı)~Lahuta (bowed lute)|
+     K’cimi aus Tropojë~Tropojë'nin K’cimi dansı~K’cimi dance from Tropojë|
+     Iso-Polyphonie (mehrstimmiger Gesang)~İzopolifoni (çok sesli şarkı)~Iso-polyphony (multipart singing)|
+     Besa (sein Wort halten)~Besa (sözünü tutmak)~Besa (keeping your word)|
+     Faleminderit! (Danke!)~Faleminderit! (Teşekkürler!)~Faleminderit! (Thank you!)|
+     Gëzuar! (Prost!)~Gëzuar! (Şerefe!)~Gëzuar! (Cheers!)|
+     Gegisch und Toskisch~Gegce ve Toskça~Gheg and Tosk|
+     Arbëresh-Gemeinden in Italien~İtalya’daki Arbëreş toplulukları~Arbëresh communities in Italy|
+     Dita e Verës (Frühlingsfest)~Dita e Verës (bahar bayramı)~Dita e Verës (spring celebration)|
+     Ballokume-Kekse~Ballokume kurabiyesi~Ballokume biscuits|
+     Flija (gebackene Teigschichten)~Flija (kat kat pişirilen hamur)~Flija (baked layers of batter)|
+     Trileçe (Milchkuchen)~Trileçe~Trileçe (milk cake)|
+     DokuFest in Prizren~Prizren’de DokuFest~DokuFest in Prizren|
+     Sunny Hill Festival|
+     Festivali i Këngës (Musikwettbewerb)~Festivali i Këngës (şarkı yarışması)~Festivali i Këngës (song contest)|
+     Folklorefestival von Gjirokastër~Ergiri Halk Kültürü Festivali~Gjirokastër folklore festival|
+     Dua Lipa|
+     Rita Ora|
+     Inva Mula|
+     Elina Duni|
+     Ismail Kadare`,
+    ['Shqip', 'Shqipëri', 'Kosova', 'Kosovo', 'Arnavut', 'Arbëresh', 'diaspora', 'albanisch']);
+
+  k('arab', '🖋️', 'mena', 'Arabische Kulturwelten~Arap kültürleri~Arab cultures',
+    `Ahlan wa sahlan! (Willkommen!)~Ahlan wa sahlan! (Hoş geldin!)~Ahlan wa sahlan! (Welcome!)|
+     Oud (Laute)~Ud~Oud (lute)|
+     Qanun (Zither)~Kanun~Qanun (zither)|
+     Riq (Schellentrommel)~Rik (zilli tef)~Riq (tambourine)|
+     Darbuka (Bechertrommel)~Darbuka~Darbuka (goblet drum)|
+     Umm Kulthum~Ümmü Gülsüm~Umm Kulthum|
+     Fairuz~Feyruz~Fairuz|
+     Warda al-Jazairia|
+     Amr Diab|
+     Dabke (Reihentanz)~Debke (sıra dansı)~Dabke (line dance)|
+     Raï aus Algerien~Cezayir rai müziği~Algerian raï|
+     Irakischer Maqam~Irak makam müziği~Iraqi maqam|
+     Arabische Kalligrafie~Arap hat sanatı~Arabic calligraphy|
+     Al-Aragoz (ägyptische Handpuppe)~Al-Aragoz (Mısır el kuklası)~Al-Aragoz (Egyptian hand puppet)|
+     Al-Sadu (Beduinenweberei)~Al-Sadu (Bedevi dokumacılığı)~Al-Sadu (Bedouin weaving)|
+     Majlis (Versammlungsraum)~Meclis (toplantı ve sohbet odası)~Majlis (gathering space)|
+     Dallah (arabische Kaffeekanne)~Dallah (Arap kahvesi ibriği)~Dallah (Arabic coffee pot)|
+     Maamoul (gefüllte Kekse)~Maamoul (içi dolgulu kurabiye)~Maamoul (filled biscuits)|
+     Man’oushe (libanesisches Fladenbrot)~Man’oushe (Lübnan usulü yassı ekmek)~Man’oushe (Lebanese flatbread)|
+     Mansaf aus Jordanien~Ürdün usulü mensaf~Jordanian mansaf|
+     Koshari aus Ägypten~Mısır usulü koşari~Egyptian koshari|
+     Couscoussier (Dämpftopf)~Kuskus buhar tenceresi~Couscoussier (steaming pot)|
+     Geschichten aus Tausendundeiner Nacht~Binbir Gece Masalları~One Thousand and One Nights|
+     Buchmesse Kairo~Kahire Kitap Fuarı~Cairo Book Fair`,
+    ['arabisch', 'Arab', 'Arap', 'Levant', 'Maghreb', 'Golfregion', 'Mashriq', 'العربية']);
+
+  k('kurdish', '🌱', 'mena', 'Kurdische Kultur~Kürt kültürü~Kurdish culture',
+    `Newroz (Frühlingsfest)~Newroz (bahar bayramı)~Newroz (spring festival)|
+     Newroz-Feuer~Newroz ateşi~Newroz bonfire|
+     Govend (Reihentanz)~Govend (halay)~Govend (line dance)|
+     Dengbêj (Erzählsänger)~Dengbêj (öyküleri ezgiyle anlatan kişi)~Dengbêj (singer-storyteller)|
+     Kilam (Erzähllied)~Kilam (öykülü ezgi)~Kilam (narrative song)|
+     Def (Rahmentrommel)~Def~Daf (frame drum)|
+     Zurna (Blasinstrument)~Zurna~Zurna (reed instrument)|
+     Tembûr (Langhalslaute)~Tembûr (uzun saplı telli çalgı)~Tembûr (long-necked lute)|
+     Dehol (große Trommel)~Dehol (davul)~Dehol (large drum)|
+     Rojbaş! (Guten Tag!)~Rojbaş! (İyi günler!)~Rojbaş! (Good day!)|
+     Spas! (Danke!)~Spas! (Teşekkürler!)~Spas! (Thanks!)|
+     Kurmancî (Nordkurdisch)~Kurmancî (Kuzey Kürtçesi)~Kurmancî (Northern Kurdish)|
+     Soranî (Zentralkurdisch)~Soranî (Orta Kürtçe)~Soranî (Central Kurdish)|
+     Mem û Zîn (Liebesepos)~Mem û Zîn (aşk destanı)~Mem û Zîn (love epic)|
+     Ehmedê Xanî|
+     Cigerxwîn|
+     Hawar (Literaturzeitschrift)~Hawar (edebiyat dergisi)~Hawar (literary magazine)|
+     Şivan Perwer|
+     Aynur Doğan|
+     Ciwan Haco|
+     Hesen Zîrek|
+     Bahman Ghobadi|
+     Schildkröten können fliegen (Film)~Kaplumbağalar da Uçar (film)~Turtles Can Fly (film)|
+     Yaprax (gefülltes Gemüse)~Yaprax (dolma)~Yaprax (stuffed vegetables)`,
+    ['Kurdisch', 'Kürt', 'Kurd', 'Kurdistan', 'Kurdî', 'Kurmanji', 'Sorani', 'کوردی']);
+
+  k('japanese_daily', '🍱', 'asia', 'Japanischer Alltag~Japonya’da günlük yaşam~Everyday Japan',
+    `Genkan (Eingangsbereich)~Genkan (evin giriş bölümü)~Genkan (entryway)|
+     Uwabaki (Schulhausschuhe)~Uwabaki (okul içi ayakkabısı)~Uwabaki (indoor school shoes)|
+     Randoseru (Schulranzen)~Randoseru (okul sırt çantası)~Randoseru (school backpack)|
+     Konbini (Nachbarschaftsladen)~Konbini (mahalle marketi)~Konbini (convenience store)|
+     Ekiben (Bento für die Zugfahrt)~Ekiben (tren yolculuğu için bento)~Ekiben (train station bento)|
+     Onigiri (Reisbällchen)~Onigiri (pirinç topu)~Onigiri (rice ball)|
+     Tamago-Sando (Eiersandwich)~Tamago sando (yumurtalı sandviç)~Tamago sando (egg sandwich)|
+     Kaiten-Zushi (Sushi vom Band)~Kaiten-zushi (bantta gelen suşi)~Kaiten-zushi (conveyor-belt sushi)|
+     Omuraisu (Reisomelett)~Omuraisu (pilavlı omlet)~Omuraisu (rice omelette)|
+     Takoyaki (Teigbällchen mit Oktopus)~Takoyaki (ahtapotlu hamur topları)~Takoyaki (octopus balls)|
+     Taiyaki (Gebäck in Fischform)~Taiyaki (balık biçimli tatlı)~Taiyaki (fish-shaped cake)|
+     Furoshiki (Wickeltuch)~Furoshiki (eşya sarma bezi)~Furoshiki (wrapping cloth)|
+     Tenugui (Baumwolltuch)~Tenugui (pamuklu el bezi)~Tenugui (cotton hand towel)|
+     Kotatsu (beheizter Tisch)~Kotatsu (ısıtmalı masa)~Kotatsu (heated table)|
+     Zabuton (Sitzkissen)~Zabuton (yer minderi)~Zabuton (floor cushion)|
+     Shōji (Schiebewand)~Shōji (sürgülü bölme)~Shōji (sliding screen)|
+     Noren (Türvorhang)~Noren (kapı perdesi)~Noren (doorway curtain)|
+     Fūrin (Windglöckchen)~Fūrin (rüzgâr çanı)~Fūrin (wind chime)|
+     Kendama (Geschicklichkeitsspiel)~Kendama (beceri oyuncağı)~Kendama (cup-and-ball toy)|
+     Karuta (Kartenspiel)~Karuta (kart oyunu)~Karuta (card game)|
+     Hanafuda (Blumenkarten)~Hanafuda (çiçekli oyun kartları)~Hanafuda (flower cards)|
+     Gachapon (Kapselautomat)~Gachapon (kapsül oyuncak makinesi)~Gachapon (capsule toy machine)|
+     Purikura (Fotosticker)~Purikura (fotoğraf çıkartmaları)~Purikura (photo stickers)|
+     Hanko (Namensstempel)~Hanko (isim mührü)~Hanko (name stamp)`,
+    ['Japanese', 'Japon', 'Japanisch', 'Nihon', 'Nippon', '日本', 'Konbini', 'Bento']);
+
+  k('korean_daily', '🪁', 'asia', 'Koreanische Spiele & Alltagskultur~Kore’de oyunlar ve günlük yaşam~Korean games & daily life',
+    `Yutnori (Brettspiel mit vier Wurfstäben)~Yutnori (dört çubukla oynanan oyun)~Yutnori (board game with four throwing sticks)|
+     Gonggi (Fangspiel mit Steinchen)~Gonggi (beştaş oyunu)~Gonggi (five-stone game)|
+     Jegichagi (Federball hochkicken)~Jegichagi (tüylü topu ayakla sektirme)~Jegichagi (shuttlecock kicking game)|
+     Ddakji (Spiel mit Papierplättchen)~Ddakji (katlanmış kâğıtlarla oyun)~Ddakji (paper tile flipping game)|
+     Tuho (Wurfpfeile ins Gefäß)~Tuho (okları kaba atma oyunu)~Tuho (throwing arrows into a pot)|
+     Paengichigi (Kreiselspiel)~Paengichigi (topaç oyunu)~Paengichigi (spinning-top game)|
+     Noraebang (Karaokeraum)~Noraebang (karaoke odası)~Noraebang (karaoke room)|
+     PC Bang (Gaming-Café)~PC bang (oyun kafesi)~PC bang (gaming café)|
+     Jjimjilbang (koreanisches Badehaus)~Jjimjilbang (Kore hamamı)~Jjimjilbang (Korean bathhouse)|
+     Pojangmacha (Streetfood-Zelt)~Pojangmacha (çadırlı sokak lokantası)~Pojangmacha (tented food stall)|
+     Dosirak (Lunchbox)~Dosirak (yemek kutusu)~Dosirak (packed lunch)|
+     Banchan (kleine Beilagen)~Banchan (küçük yan yemekler)~Banchan (small side dishes)|
+     Gimbap (Reisrolle)~Gimbap (pirinç rulosu)~Gimbap (seaweed rice roll)|
+     Tteokbokki (würzige Reiskuchen)~Tteokbokki (soslu pirinç kekleri)~Tteokbokki (spicy rice cakes)|
+     Hotteok (gefüllter Pfannkuchen)~Hotteok (içi dolgulu pankek)~Hotteok (filled pancake)|
+     Bungeoppang (Gebäck in Fischform)~Bungeoppang (balık biçimli tatlı)~Bungeoppang (fish-shaped pastry)|
+     Patbingsu (Eisdessert mit roten Bohnen)~Patbingsu (kırmızı fasulyeli buz tatlısı)~Patbingsu (red bean shaved ice)|
+     Dalgona (Zuckerwabe)~Dalgona (gözenekli şekerleme)~Dalgona (honeycomb candy)|
+     Kimjang (gemeinsam Kimchi zubereiten)~Kimjang (birlikte kimçi hazırlama)~Kimjang (making kimchi together)|
+     Bojagi (Wickeltuch)~Bojagi (eşya sarma bezi)~Bojagi (wrapping cloth)|
+     Hanji (koreanisches Papier)~Hanji (Kore kâğıdı)~Hanji (Korean paper)|
+     Ondol (Fußbodenheizung)~Ondol (yerden ısıtma sistemi)~Ondol (underfloor heating)|
+     Gayageum (Zither)~Gayageum (telli çalgı)~Gayageum (zither)|
+     Janggu (Sanduhrtrommel)~Janggu (kum saati biçimli davul)~Janggu (hourglass drum)`,
+    ['Korea', 'Kore', 'koreanisch', 'Hanguk', 'Yunnori', 'Yutnori', 'Seollal', '한글']);
+
+  k('west_african_music', '🥁', 'africa', 'Musik Westafrikas~Batı Afrika müzikleri~Music of West Africa',
+    `Kora (Harfenlaute)~Kora (telli çalgı)~Kora (bridge harp)|
+     Balafon (Holzxylophon)~Balafon (ahşap ksilofon)~Balafon (wooden xylophone)|
+     Ngoni (Laute)~Ngoni (telli çalgı)~Ngoni (lute)|
+     Djembé (Bechertrommel)~Djembe (kadeh biçimli davul)~Djembe (goblet drum)|
+     Sabar-Trommel~Sabar davulu~Sabar drum|
+     Dùndún (sprechende Trommel)~Dùndún (konuşan davul)~Dùndún (talking drum)|
+     Shekere (Kürbisrassel)~Shekere (kabak çıngırağı)~Shekere (gourd shaker)|
+     Gankogui (Doppelglocke)~Gankogui (çift çan)~Gankogui (double bell)|
+     Griot und Griotte (Erzählkunst)~Griot ve griotte (sözlü anlatı)~Griot and griotte (oral storytelling)|
+     Mbalax aus dem Senegal~Senegal’den mbalax~Senegalese mbalax|
+     Highlife|
+     Hiplife aus Ghana~Gana’dan hiplife~Ghanaian hiplife|
+     Afrobeat|
+     Jùjú-Musik aus Nigeria~Nijerya’dan jùjú müziği~Nigerian jùjú music|
+     Coupé-décalé|
+     Azonto (Tanz aus Ghana)~Azonto (Gana dansı)~Azonto (Ghanaian dance)|
+     Morna aus Cabo Verde~Cabo Verde’den morna~Morna from Cabo Verde|
+     Cesária Évora|
+     Fela Kuti|
+     Angélique Kidjo|
+     Youssou N’Dour|
+     Oumou Sangaré|
+     Ali Farka Touré|
+     Tinariwen`,
+    ['Westafrika', 'Batı Afrika', 'West Africa', 'Ghana', 'Mali', 'Nigeria', 'Senegal', 'Cabo Verde', 'Bénin', 'Côte d’Ivoire', 'Fildişi Sahili']);
+
+  k('maori', '🧺', 'oceania', 'Māori-Kultur in Aotearoa~Aotearoa’da Māori kültürü~Māori culture in Aotearoa',
+    `Kia ora! (Hallo!)~Kia ora! (Merhaba!)~Kia ora! (Hello!)|
+     Te reo Māori (Māori-Sprache)~Te reo Māori (Māori dili)~Te reo Māori (Māori language)|
+     Matariki (Sternhaufen)~Matariki (yıldız kümesi)~Matariki (star cluster)|
+     Hāngī (Erdofen)~Hāngī (toprak fırın)~Hāngī (earth oven)|
+     Hongi (Gruß mit Nasenberührung)~Hongi (burunları dokundurarak selamlaşma)~Hongi (greeting by touching noses)|
+     Wharenui (Versammlungshaus)~Wharenui (toplanma evi)~Wharenui (meeting house)|
+     Marae (Begegnungsort)~Marae (topluluk buluşma yeri)~Marae (community meeting place)|
+     Kapa haka (Gruppendarbietung)~Kapa haka (toplu sahne gösterisi)~Kapa haka (group performance)|
+     Waiata (Lied)~Waiata (şarkı)~Waiata (song)|
+     Poi (Ball an einer Schnur)~Poi (ipe bağlı top)~Poi (ball on a cord)|
+     Tī rākau (Stockspiel)~Tī rākau (sopayla oyun)~Tī rākau (stick game)|
+     Kī-o-rahi (Ballspiel)~Kī-o-rahi (top oyunu)~Kī-o-rahi (ball game)|
+     Waka ama (Auslegerkanu)~Waka ama (yan destekli kano)~Waka ama (outrigger canoe)|
+     Raranga (Flechtkunst)~Raranga (örgü sanatı)~Raranga (weaving)|
+     Kete (geflochtener Korb)~Kete (örgü sepet)~Kete (woven basket)|
+     Harakeke (Neuseelandflachs)~Harakeke (Yeni Zelanda keteni)~Harakeke (New Zealand flax)|
+     Tukutuku (verzierte Gitterpaneele)~Tukutuku (örgü duvar panoları)~Tukutuku (decorative lattice panels)|
+     Kōwhaiwhai (gemalte Muster)~Kōwhaiwhai (boyalı desenler)~Kōwhaiwhai (painted patterns)|
+     Whakairo (Schnitzkunst)~Whakairo (oyma sanatı)~Whakairo (carving)|
+     Pounamu (Grünstein)~Pounamu (yeşil taş)~Pounamu (greenstone)|
+     Pūtātara (Muschelhorn)~Pūtātara (deniz kabuğundan boru)~Pūtātara (conch trumpet)|
+     Poi E (Lied des Pātea Māori Club)~Poi E (Pātea Māori Club şarkısı)~Poi E (Pātea Māori Club song)|
+     Whale Rider (Film)~Balinanın Sırtında (film)~Whale Rider (film)|
+     Witi Ihimaera`,
+    ['Māori', 'Maori', 'Aotearoa', 'Neuseeland', 'Yeni Zelanda', 'New Zealand', 'Te Reo', 'Maoritanga']);
+
+  k('caribbean_music', '🪇', 'americas', 'Karibische Musik & Tanz~Karayip müzikleri ve dansları~Caribbean music & dance',
+    `Calypso|
+     Soca|
+     Reggae|
+     Ska|
+     Rocksteady|
+     Dancehall|
+     Merengue|
+     Bachata|
+     Son cubano (kubanische Musik)~Son cubano (Küba müziği)~Son cubano (Cuban music)|
+     Kubanische Rumba~Küba rumbası~Cuban rumba|
+     Mambo|
+     Cha-Cha-Cha~Çaça~Cha-cha-cha|
+     Bomba aus Puerto Rico~Porto Riko’dan bomba~Puerto Rican bomba|
+     Plena aus Puerto Rico~Porto Riko’dan plena~Puerto Rican plena|
+     Haitianischer Kompa~Haiti’den kompa~Haitian kompa|
+     Zouk|
+     Steelpan (Stahlpfannentrommel)~Steelpan (çelik davul)~Steelpan (steel drum)|
+     Maracas (Rasseln)~Marakas~Maracas (shakers)|
+     Claves (Klanghölzer)~Claves (ritim çubukları)~Claves (rhythm sticks)|
+     Güira (Metallschraper)~Güira (metal ritim kazıyıcısı)~Güira (metal scraper)|
+     Tres cubano (Saiteninstrument)~Tres cubano (telli çalgı)~Tres cubano (string instrument)|
+     Celia Cruz|
+     Calypso Rose|
+     Bob Marley`,
+    ['Karibik', 'Karayip', 'Caribbean', 'Antillen', 'Antilles', 'Puerto Rico', 'Haiti', 'Jamaica', 'Trinidad', 'Kuba', 'Cuba']);
+
   // Fan packs contain names and short identifying terms only: no artwork,
   // character biographies, dialogue, logos or claims of official affiliation.
   f('anime_manga','🎬','Anime & Manga~Anime ve Manga~Anime & Manga',`Naruto|Naruto Shippuden|One Piece|Dragon Ball|Dragon Ball Z|Sailor Moon|Pokémon|Digimon|Yu-Gi-Oh!|Beyblade|Detektiv Conan~Dedektif Conan~Detective Conan|Demon Slayer|Attack on Titan|Death Note|Fullmetal Alchemist|Bleach|Hunter × Hunter|My Hero Academia|Jujutsu Kaisen|Spy × Family|Haikyu!!|One-Punch Man|Mob Psycho 100|Cowboy Bebop|Neon Genesis Evangelion|Inuyasha|Ranma ½|Fruits Basket|Nana|Cardcaptor Sakura|Captain Tsubasa|Blue Lock|Dr. Stone|Fairy Tail|Black Clover|Sword Art Online|Your Name|A Silent Voice|Frieren|Violet Evergarden|Manga~Manga~Manga|Manhwa~Manhwa~Manhwa|Cosplay~Kostümlü canlandırma~Cosplay|Chibi|Mecha|Shōnen|Shōjo|Light Novel~Hafif roman~Light novel`,['Anime','Manga','Japan','Serien','Series']);
@@ -143,7 +369,7 @@
   }
   const countries = raw.filter(d=>d.section==='countries').map(d=>Object.freeze({id:d.id,icon:d.icon,region:d.region,titles:Object.freeze({de:d.titles[0],tr:d.titles[1],en:d.titles[2]}),wordCount:d.terms.length,searchNames:Object.freeze([...d.titles,...d.extra])}));
   function stats() {
-    return {countryCount:countries.length,fanCount:raw.length-countries.length,deckCount:raw.length,totalWords:raw.reduce((sum,d)=>sum+d.terms.length,0),minCountryWords:Math.min(...countries.map(d=>d.wordCount)),languages:langs.slice()};
+    return {countryCount:countries.length,cultureCount:raw.filter(d=>d.section==='cultures').length,fanCount:raw.filter(d=>d.section==='popculture').length,deckCount:raw.length,totalWords:raw.reduce((sum,d)=>sum+d.terms.length,0),minCountryWords:Math.min(...countries.map(d=>d.wordCount)),languages:langs.slice()};
   }
   root.KopfWorlds = Object.freeze({getDecks,countries:Object.freeze(countries),stats});
 })(typeof window !== 'undefined' ? window : globalThis);

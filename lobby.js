@@ -15,9 +15,11 @@
   cfg.nameSets={people:Array.isArray(saved.nameSets?.people)?saved.nameSets.people.slice(0,12):cfg.names.slice(),
     teams:Array.isArray(saved.nameSets?.teams)?saved.nameSets.teams.slice(0,12):Array(12).fill('')};
   gameType=validTypes.includes(saved.gameType)?saved.gameType:'classic';
+  const openCultures=location.hash==='#kulturen';
+  if(openCultures&&['casting','wordtrap'].includes(gameType))gameType='classic';
   if(individualOnly(gameType)) cfg.teamMode=false;
   playerCountChosen=Boolean(saved.players);
-  let tab='popular', search='', region='all', limit=30, pendingPack=null;
+  let tab=openCultures?'countries':'popular', search='', region='all', limit=30, pendingPack=null;
   const typeNames=()=>({
     classic:classicTitle(),impostor:impostorTitle(),wordtrap:T('Wörterfallen','Yasak Kelimeler','Word traps'),
     casting:T('Monster-Casting','Canavar Seçmeleri','Monster Casting'),bidding:T('Wer bietet mehr?','Kim daha fazla sayar?','Who bids higher?'),
@@ -40,7 +42,7 @@
     asia:T('Asien','Asya','Asia'),africa:T('Afrika','Afrika','Africa'),
     americas:T('Amerika','Amerika','Americas'),oceania:T('Ozeanien','Okyanusya','Oceania')
   });
-  const norm=s=>String(s).toLocaleLowerCase(lang).normalize('NFD').replace(/\p{M}/gu,'');
+  const norm=s=>String(s).toLocaleLowerCase(lang).normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i');
   const presetKey=()=> 'mixes.v2.'+lang;
   const groups=()=>cfg.teamMode?T('Teams','Takımlar','Teams'):T('Personen','Kişiler','Players');
   const label=i=>cfg.teamMode?T('Team ','Takım ','Team ')+(i+1):playerName(i);
@@ -91,27 +93,61 @@
   };
 
   function isCustom(d){return d.id==='own'||d.id.startsWith('custom-');}
+  const cultural = deck=>deck.section==='cultures';
+  const worldTopic = deck=>cultural(deck)||deck.section==='countries';
+  const cultureTitle=()=>T('Kultur-Specials','Kültür temaları','Culture specials');
+  const countryTitle=()=>T('Länderpakete','Ülke paketleri','Country packs');
   function topicList(){
     let list=allSelectable();
     const q=norm(search.trim());
-    if(gameType!=='wordtrap'&&!q){
-      if(tab==='countries') list=list.filter(d=>d.section==='countries');
-      else if(tab==='fans') list=list.filter(d=>d.section==='popculture'||['fairy','film','games','retro'].includes(d.id));
+    if(gameType!=='wordtrap'){
+      if(tab==='countries'){
+        list=list.filter(worldTopic).filter(d=>region==='all'||d.region===region);
+        list.sort((a,b)=>Number(cultural(b))-Number(cultural(a))||a.title.localeCompare(b.title,lang));
+      }else if(tab==='fans') list=list.filter(d=>d.section==='popculture'||['fairy','film','games','retro'].includes(d.id));
       else if(tab==='own') list=list.filter(isCustom);
-      else list=list.filter(d=>!d.section&&!isCustom(d)||d.id==='own');
+      else if(!q) list=list.filter(d=>!d.section&&!isCustom(d)||d.id==='own');
     }
-    if(tab==='countries'&&region!=='all') list=list.filter(d=>d.region===region);
     if(q)list=list.filter(d=>norm(d.title+' '+(Array.isArray(d.searchNames)?d.searchNames.join(' '):(d.searchNames||''))).includes(q));
     return list;
+  }
+  // These positions match the original three-by-three illustration sheet.
+  const cultureArt={culture_albanian:'0% 0%',culture_arab:'50% 0%',culture_japanese_daily:'100% 0%',
+    culture_korean_daily:'0% 50%',culture_west_african_music:'50% 50%',culture_maori:'100% 50%',
+    culture_caribbean_music:'0% 100%',culture_kurdish:'50% 100%'};
+  function cultureCard(deck){
+    const checked=selected.has(deck.id);
+    const art=cultureArt[deck.id];
+    const editLabel=T(deck.title+' bearbeiten',deck.title+' temasını düzenle','Edit '+deck.title);
+    return `<div class="kp-culture-item">
+      <button type="button" class="kp-culture-pick" data-a="pick" data-id="${esc(deck.id)}" aria-pressed="${checked}">
+        <span class="kp-culture-art" aria-hidden="true" ${art?`style="--art-position:${art}"`:''}>${art?'':esc(deck.icon)}</span>
+        <span class="kp-culture-wording"><strong>${esc(deck.title)}</strong><small>${count(deck.words.length)}</small></span>
+        <span class="kp-culture-tick" aria-hidden="true">${ic('check')}</span>
+      </button>
+      <button class="kp-culture-edit" data-a="editDeck" data-id="${esc(deck.id)}" aria-label="${esc(editLabel)}" title="${esc(editLabel)}">${ic('pencil')}</button></div>`;
+  }
+  function cultureShelf(decks,featured=false){
+    if(!decks.length)return '';
+    return `<section class="kp-culture-shelf" aria-label="${cultureTitle()}"><div class="kp-culture-head">
+      <h3>${cultureTitle()}</h3>
+      ${featured?`<button data-a="topicTab" data-tab="countries" class="kp-culture-link">${T('Alle Länder & Kulturen','Tüm ülkeler ve kültürler','All countries & cultures')} ›</button>`:''}</div>
+      <div class="kp-culture-grid">${decks.map(cultureCard).join('')}</div>
+      ${featured?`<button data-a="cultureMix" class="kp-culture-mix">${ic('plus')}${T('Kultur-Mix wählen','Kültür karmasını seç','Choose the culture mix')}</button>`:''}</section>`;
   }
   function topicBody(){
     const list=topicList();
     const shown=list.slice(0,limit);
+    const atHome=gameType!=='wordtrap'&&tab==='popular'&&!search.trim();
+    const cultures=atHome?allSelectable().filter(cultural):shown.filter(cultural);
+    const regular=shown.filter(d=>!cultural(d));
     const total=gameType==='wordtrap'?T('Geprüfte Karten mit drei verbotenen Wörtern.','Üç yasak kelimeli hazır kartlar.','Prepared cards with three forbidden words.'):
-      tab==='countries'?T('Wähle die Länder, die eure Runde kennt. Begriffe können in mehreren Ländern vorkommen.','Grubunuzun bildiği ülkeleri seçin. Bazı kelimeler birden fazla ülkede bulunabilir.','Choose countries your group knows. Some words belong to more than one country.'):
+      tab==='countries'?T('Wählt Kulturthemen und Länder einzeln oder kombiniert sie.','Kültür temalarını ve ülkeleri tek tek seçin veya birleştirin.','Choose individual cultures and countries, or combine them.'):
       tab==='own'?T('Eure Insider, Lieblingsfiguren und selbst erstellten Themen.','Şakalarınız, sevdiğiniz karakterler ve kendi konularınız.','Your inside jokes, favourite characters and personal topics.'):
       T('Mehrere Themen antippen und kombinieren.','Birden fazla konuya dokunup birleştirin.','Tap several topics to combine them.');
-    return `<p class="kp-topic-note">${total}</p><div class="grid kp-topic-grid">${shown.map(tile).join('')}</div>
+    return `<p class="kp-topic-note">${total}</p>${cultureShelf(cultures,atHome)}
+      ${tab==='countries'&&regular.length?`<h3 class="kp-catalog-heading">${countryTitle()}</h3>`:''}
+      ${regular.length?`<div class="grid kp-topic-grid">${regular.map(tile).join('')}</div>`:''}
       ${!list.length?`<div class="kp-empty">${T('Kein passendes Thema gefunden.','Uygun konu bulunamadı.','No matching topics found.')}
         ${tab==='own'?button('createTopic',T('Eigenes Thema erstellen','Konu oluştur','Create a topic'),'btn secondary','plus'):''}</div>`:''}
       ${list.length>limit?`<div class="kp-more">${button('topicMore',T('Weitere '+(list.length-limit)+' anzeigen',(list.length-limit)+' konu daha göster','Show '+(list.length-limit)+' more'),'ghost','plus')}</div>`:''}`;
@@ -192,7 +228,7 @@
     else if(selected.has(id)){selected.delete(id);if(!selected.size&&gameType!=='wordtrap')selected.add('mix');}
     else{selected.delete('mix');selected.add(id);}
     persist();
-    document.querySelectorAll('.tile').forEach(el=>el.setAttribute('aria-pressed',String(selected.has(el.dataset.id))));
+    document.querySelectorAll('[data-a=pick][data-id]').forEach(el=>el.setAttribute('aria-pressed',String(selected.has(el.dataset.id))));
     const el=$('#kp-selection');if(el)el.innerHTML=selectionBar();
     syncDock();
   };
@@ -409,6 +445,12 @@
     if(action==='scrollGames')return $('#kp-games').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
     if(action==='scrollTopics')return $('#kp-choose-topics').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
     if(action==='topicTab'){tab=b.dataset.tab;search='';region='all';limit=30;home(false);$('#kp-choose-topics').scrollIntoView({block:'start'});return;}
+    if(action==='cultureMix'){
+      selected.clear();
+      allSelectable().filter(cultural).forEach(deck=>selected.add(deck.id));
+      ensureSelection();persist();refreshTopics();
+      document.querySelector('[data-a="cultureMix"]')?.focus({preventScroll:true});return;
+    }
     if(action==='topicMore'){limit+=30;refreshTopics();return;}
     if(action==='resetMix'){selected.clear();ensureSelection();persist();refreshTopics();return;}
     if(action==='saveMix')return saveMixDialog();
@@ -425,6 +467,7 @@
     }
   });
   window.KopfLobby={persist,start,refreshTopics,previewPack,ensureSelection,typeNames,extraGames,validTypes,individualOnly};
+  if(openCultures)requestAnimationFrame(()=>document.querySelector('#kp-choose-topics')?.scrollIntoView?.({block:'start'}));
   if(location.hash.startsWith('#pack=')){
     setTimeout(()=>{
       try{
