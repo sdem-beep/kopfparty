@@ -138,12 +138,12 @@ const KopfpartyImpostor = (() => {
     if (duo) {
       const spy = playerAt(roundState.spy);
       shell(`${art()}<h1>${T('Drei Hinweise, ein Versuch', 'Üç ipucu, tek tahmin', 'Three clues, one guess')}</h1>
-        <p>${T(`${first} gibt bis zu drei Hinweise. ${spy} hört zu und nennt genau einen Tipp. Erst dann deckt ihr das Wort auf.`, `${first} en fazla üç ipucu verir. ${spy} dinler ve bir tahminde bulunur. Ardından kelimeyi açın.`, `${first} gives up to three clues. ${spy} listens and makes one guess out loud. Then reveal the word.`)}</p>
+        <p>${T(`${first} gibt bis zu drei Hinweise. ${spy} hört zu und nennt genau einen Tipp. Erst dann deckt ihr das Wort auf.`, `${first} en fazla üç ipucu verir. ${spy} dinler ve bir tahminde bulunur. Ardından kelimeyi açın.`, `${first} gives up to three clues. ${spy} listens and makes one guess out loud. Then reveal the word.`, `${first} da hasta tres pistas. ${spy} escucha y da una respuesta en voz alta. Después, revelad la palabra.`, `${first} donne jusqu’à trois indices. ${spy} écoute et propose une seule réponse à voix haute. Révélez ensuite le mot.`)}</p>
         ${action('seeDuelWord', T('Tipp abgegeben · Wort zeigen', 'Tahmin yapıldı · Kelimeyi göster', 'Guess made · Show word'))}`);
       return;
     }
     shell(`${art()}<h1>${T('Gebt eure Hinweise', 'İpuçlarınızı verin', 'Give your clues')}</h1>
-      <p>${T(`${first} beginnt. Reihum gibt jede Person einen kurzen Hinweis. Das geheime Wort bleibt tabu.`, `İlk ipucunu ${first} verir. Herkes sırayla kısa bir ipucu versin. Gizli kelimeyi söylemeyin.`, `${first} starts. Go around the group and give one short clue each. Keep the secret word out of your clues.`)}</p>
+      <p>${T(`${first} beginnt. Reihum gibt jede Person einen kurzen Hinweis. Das geheime Wort bleibt tabu.`, `İlk ipucunu ${first} verir. Herkes sırayla kısa bir ipucu versin. Gizli kelimeyi söylemeyin.`, `${first} starts. Go around the group and give one short clue each. Keep the secret word out of your clues.`, `${first} empieza. Por turnos, dad una pista breve sin usar la palabra secreta.`, `${first} commence. À tour de rôle, donnez un indice court sans prononcer le mot secret.`)}</p>
       <p>${T('Besprecht, wer geblufft haben könnte. Anschließend stimmt ihr einzeln am Handy ab.', 'Kimin blöf yaptığını tartışın. Sonra herkes sırayla telefondan gizli oyunu kullansın.', 'Discuss who might be bluffing. Then pass the phone and vote in private.')}</p>
       ${action('beginVoting', T('Geheim abstimmen', 'Gizli oylamaya başla', 'Start secret vote'), {icon:'users'})}`);
   }
@@ -221,7 +221,7 @@ const KopfpartyImpostor = (() => {
     let title, detail;
     if (duo) {
       title = duoSuccess ? T('Gemeinsam erraten!', 'Birlikte bildiniz!', 'You got it together!') : T('Diesmal entwischt!', 'Bu kez olmadı!', 'It got away!');
-      detail = T(`${spy} hat geraten.`, `Tahmini yapan oyuncu ${spy}.`, `${spy} was the guesser.`);
+      detail = T(`${spy} hat geraten.`, `Tahmini yapan oyuncu ${spy}.`, `${spy} was the guesser.`, `${spy} tenía que adivinar.`, `C’était à ${spy} de deviner.`);
     } else {
       const winners = roundState.leaders;
       const caught = winners.length === 1 && winners[0] === roundState.spy;
@@ -230,9 +230,9 @@ const KopfpartyImpostor = (() => {
         detail = T('Auch die Stichwahl endet unentschieden.', 'İkinci oylama da berabere bitti.', 'The runoff also ended in a tie.');
       } else {
         const accused = playerAt(winners[0]);
-        detail = T(`Die Gruppe hat ${accused} gewählt.`, `En çok oyu alan oyuncu ${accused}.`, `The group voted for ${accused}.`);
+        detail = T(`Die Gruppe hat ${accused} gewählt.`, `En çok oyu alan oyuncu ${accused}.`, `The group voted for ${accused}.`, `El grupo votó por ${accused}.`, `Le groupe a voté pour ${accused}.`);
       }
-      detail += ' ' + T(`${spy} war der Impostor.`, `Köstebek ${spy} idi.`, `${spy} was the impostor.`);
+      detail += ' ' + T(`${spy} war der Impostor.`, `Köstebek ${spy} idi.`, `${spy} was the impostor.`, `${spy} tenía el rol de impostor.`, `${spy} jouait le rôle de l’imposteur.`);
     }
     shell(`<h1>${title}</h1><p>${detail}</p>
       <div class="imp-secret-card"><span class="imp-category">${T('Geheimes Wort', 'Gizli kelime', 'Secret word')}</span><strong>${esc(roundState.card.word)}</strong></div>
@@ -312,4 +312,3 @@ const KopfpartyImpostor = (() => {
 function startImpostor(names, cards) {
   return KopfpartyImpostor.start(names, cards);
 }
-

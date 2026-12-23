@@ -53,3 +53,13 @@
 #kp-code-form label{font-weight:850}
 #kp-license-code{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #bca3d3;border-radius:10px;background:white;color:#392547}
 #kp-code-form .kp-plan-status:empty{display:none}
+
+.kp-language-picker{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:74px;min-height:44px;padding:0 10px;color:#fff;cursor:pointer}
+.kp-language-picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.kp-language-picker:focus-within{outline:3px solid #ffdc65;outline-offset:3px}
+.kp-language-picker span:first-child{font-size:1.24rem;line-height:1}
+.kp-language-picker strong{font:900 .93rem/1 Nunito,sans-serif}
+.kp-plans [hidden]{display:none!important}
+.kp-plans .kp-legacy-pass{margin-top:16px}
+.kp-plans .kp-legacy-pass summary{cursor:pointer;font-weight:750}
+.kp-plans [data-kp-availability]:empty,.kp-plans [data-kp-purchase-message]:empty{display:none}

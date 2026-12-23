@@ -377,13 +377,17 @@
     return index < 0 ? 0 : index;
   }
   function getDecks(lang) {
-    const i = languageIndex(lang);
-    return raw.map(d => ({ id:d.id, title:d.titles[i], color:palette[d.region], words:root.KopfEdition ? root.KopfEdition.words(d.id,langs[i]) : d.words[i].slice(), icon:d.icon, section:d.section, region:d.region, searchNames:[...d.titles,...d.extra] }));
+    const language=root.KopfLocale?.codes.includes(lang)?lang:langs[languageIndex(lang)];
+    const i=langs.includes(language)?languageIndex(language):2;
+    return raw.map(d => {
+      const title=root.KopfLocale?.title(d.id,language,d.titles[i]) || d.titles[i];
+      return {id:d.id,title,color:palette[d.region],words:root.KopfEdition ? root.KopfEdition.words(d.id,language) : d.words[i].slice(),icon:d.icon,section:d.section,region:d.region,searchNames:[title,...d.titles,...d.extra]};
+    });
   }
-  const countries = raw.filter(d=>d.section==='countries').map(d=>Object.freeze({id:d.id,icon:d.icon,region:d.region,titles:Object.freeze({de:d.titles[0],tr:d.titles[1],en:d.titles[2]}),get wordCount(){return root.KopfEdition ? root.KopfEdition.words(d.id,'de').length : d.words[0].length;},searchNames:Object.freeze([...d.titles,...d.extra])}));
-  function stats(lang = 'de') {
-    const i = languageIndex(lang);
-    return {countryCount:countries.length,cultureCount:raw.filter(d=>d.section==='cultures').length,fanCount:raw.filter(d=>d.section==='popculture').length,deckCount:raw.length,totalWords:getDecks(langs[i]).reduce((sum,d)=>sum+d.words.length,0),minCountryWords:Math.min(...countries.map(d=>d.wordCount)),languages:langs.slice()};
+  const countries = raw.filter(d=>d.section==='countries').map(d=>Object.freeze({id:d.id,icon:d.icon,region:d.region,titles:Object.freeze(Object.fromEntries((root.KopfLocale?.codes||langs).map(lang=>[lang,root.KopfLocale?.title(d.id,lang,d.titles[langs.includes(lang)?languageIndex(lang):2])||d.titles[languageIndex(lang)]]))),get wordCount(){return root.KopfEdition ? root.KopfEdition.words(d.id,'de').length : d.words[0].length;},searchNames:Object.freeze([...d.titles,...d.extra])}));
+  function stats(lang='de') {
+    const decks=getDecks(lang);
+    return {countryCount:countries.length,cultureCount:decks.filter(d=>d.section==='cultures').length,fanCount:decks.filter(d=>d.section==='popculture').length,deckCount:decks.length,totalWords:decks.reduce((sum,d)=>sum+d.words.length,0),minCountryWords:Math.min(...decks.filter(d=>d.section==='countries').map(d=>d.words.length)),languages:[...(root.KopfLocale?.codes||langs)]};
   }
   root.KopfWorlds = Object.freeze({getDecks,countries:Object.freeze(countries),stats});
 })(typeof window !== 'undefined' ? window : globalThis);

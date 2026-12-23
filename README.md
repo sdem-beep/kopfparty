@@ -5,6 +5,8 @@ Acht Partyspiele an einem gemeinsamen Handy – mit eigenen Charakteren, persön
 - [Deutsch](https://sdem-beep.github.io/kopfparty/?lang=de)
 - [Türkçe](https://sdem-beep.github.io/kopfparty/?lang=tr)
 - [English](https://sdem-beep.github.io/kopfparty/?lang=en)
+- [Español](https://sdem-beep.github.io/kopfparty/?lang=es)
+- [Français](https://sdem-beep.github.io/kopfparty/?lang=fr)
 
 ## Spielen
 
@@ -24,9 +26,9 @@ Menschen, Tiere und Monster haben illustrierte 3D-Porträts. Für Menschen färb
 
 Unter „Beliebt“ stehen neun alphabetisch geordnete Kultur-Specials. Ein Thema antippen oder mit „Kultur-Mix wählen“ alle neun kombinieren. Der [Direkteinstieg in die Kulturen](https://sdem-beep.github.io/kopfparty/#kulturen) öffnet die vollständige Auswahl mit Kulturthemen und 88 Länderpaketen. Sprache und Region sind frei wählbar.
 
-Kopfparty Free enthält alle acht Spiele und 30 Begriffe je offiziellem Paket. Pro öffnet sämtliche Wortpakete in Deutsch, Türkisch und Englisch mit einer Freischaltung. Die 88 Länder-, neun Kultur- und 16 Fanpakete bieten jeweils 134 Begriffe pro Sprache. Auch die 13 Standardpakete haben 134 Begriffe, das englische Kinderpaket behält seine 137. Eigene Begriffe, Filter und gespeicherte Profile sind in beiden Editionen verfügbar.
+Kopfparty Free enthält alle acht Spiele und 30 Begriffe je offiziellem Paket. Pro schaltet sämtliche Wortpakete auf Deutsch, Türkisch, Englisch, Spanisch und Französisch mit einem einzigen Kauf frei. Die 88 Länder-, neun Kultur- und 16 Fanpakete bieten jeweils 134 Begriffe pro Sprache. Auch die 13 Standardpakete haben 134 Begriffe, einzelne Kinderpakete enthalten zusätzliche Begriffe. Eigene Begriffe, Filter und gespeicherte Profile sind in beiden Editionen verfügbar.
 
-Wörterfallen bietet zehn Pakete mit jeweils 30 Karten in Free und 134 in Pro. Jede Karte enthält ein Zielwort und drei dazugehörige Sperrwörter. Das Spiel berücksichtigt die gespeicherten Ausschlüsse. Ein persönlicher Pro-Code lässt sich unter „Pro ansehen“ einlösen und nach einem Gerätewechsel erneut verwenden. Die Web-App führt keine Zahlungen aus. Der vollständige Katalog liegt als verschlüsseltes Datenpaket vor.
+Wörterfallen bietet zehn Pakete mit jeweils 30 Karten in Free und 134 in Pro. Jede Karte enthält ein Zielwort und drei dazugehörige Sperrwörter. Das Spiel berücksichtigt die gespeicherten Ausschlüsse. Pro kostet einmalig 2,99 €. Sobald das Händlerkonto angebunden ist, führt „Pro kaufen“ zu Stripe Checkout. Nach der Zahlungsbestätigung schaltet die Web-App alle Wortpakete automatisch frei. Unter „Pro“ lässt sich der persönliche Kaufbeleg für einen Gerätewechsel sichern und wieder einlesen. Bereits ausgegebene Freischaltcodes bleiben gültig.
 
 Quellen und Inhaltsstruktur: [docs/world-content.md](docs/world-content.md).
 
@@ -39,7 +41,7 @@ Quellen und Inhaltsstruktur: [docs/world-content.md](docs/world-content.md).
 - Namen, Charaktere und Punktestände werden nicht in Wortpakete exportiert.
 - Der letzte unterbrochene Spielstand lässt sich nach einem Neuladen fortsetzen. Geheime Ansichten bleiben beim Wiederherstellen verdeckt.
 
-Alles wird lokal im jeweiligen Browser gespeichert. Beim Löschen der Browserdaten kann es verloren gehen. Wortpakete deshalb bei Bedarf exportieren. Geteilte Paketlinks enthalten die geteilten Wörter.
+Eigene Spielinhalte und Profile werden lokal im jeweiligen Browser gespeichert. Für den Pro-Kauf speichert der Kaufdienst die Kaufzuordnung und den Zahlungsstatus. Beim Löschen der Browserdaten kann es verloren gehen. Wortpakete deshalb bei Bedarf exportieren. Geteilte Paketlinks enthalten die geteilten Wörter.
 
 ## Installierbare Web-App
 

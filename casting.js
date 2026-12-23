@@ -73,7 +73,7 @@ window.KopfCasting = (() => {
   const pitchPlayer = () => current().pair[state.speaker];
   const jurors = () => state.names.map((_, i) => i).filter(i => !current().pair.includes(i));
   const stageName = () => T('Monster-Casting','Canavar Seçmeleri','Monster Casting');
-  const roundText = () => T('Runde', 'Tur', 'Round') + ' ' + current().round + '/' + state.rounds;
+  const roundText = () => T('Runde', 'Tur', 'Round','Ronda','Manche') + ' ' + current().round + '/' + state.rounds;
   const active = () => state && (page === 'casting' || page === 'casting-final');
   const currentRemaining = () => deadline ? Math.max(0, deadline - performance.now()) : state.remaining;
   const playerBadge = i => '<span class="cast-player">' + av(i) + '<strong>' + nameOf(i) + '</strong></span>';

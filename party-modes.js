@@ -7,7 +7,7 @@ window.KopfPartyModes = (() => {
   const SAVE_KEY = 'kopfparty.party.session.v1';
   const text = (de, tr, en) => typeof T === 'function' ? T(de, tr, en) : de;
   const html = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const tr = (values, language) => values[language === 'tr' ? 1 : language === 'en' ? 2 : 0];
+  const tr = (values, language) => KopfLocale.text(language,...values);
   const categories = {
     food: ['Essen & Trinken','Yiyecek & İçecek','Food & Drink'],
     animals: ['Tiere','Hayvanlar','Animals'],

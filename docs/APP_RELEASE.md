@@ -2,7 +2,7 @@
 
 ## Stand dieser Version
 
-Fünf spielbare Modi, bis zu zwölf Personen, eigene Figuren, Länder- und Fanpakete, lokale Speicherung, Paketimport/-export und Offline-Web-App sind im Projekt umgesetzt. Es wurden kein kostenpflichtiges Entwicklerkonto eingerichtet, keine Gebühren bezahlt und keine App bei Google Play oder Apple eingereicht.
+Acht spielbare Modi, bis zu zwölf Personen, eigene Figuren, Länder- und Fanpakete, lokale Speicherung, Paketimport/-export und Offline-Web-App sind im Projekt umgesetzt. Es wurden kein kostenpflichtiges Entwicklerkonto eingerichtet, keine Gebühren bezahlt und keine App bei Google Play oder Apple eingereicht.
 
 ## Nächster konkreter Schritt
 
@@ -18,7 +18,7 @@ Den getesteten Webstand in ein natives Android-Projekt übernehmen (beispielswei
 - Herausgeberangaben, Datenschutzinformationen, Altersbewertung, Store-Texte und Screenshots vorbereiten.
 - Erforderliche Testphase für den gewählten Kontotyp durchführen, danach Einreichung.
 
-Einmalpreis als geplantes Modell: 1,99 €. Der aktuelle öffentliche Spiellink wurde nicht mit einer Bezahlschranke versehen.
+Der öffentliche Spiellink bietet alle acht Spiele mit 30 Begriffen je Paket kostenlos an. Für die Vollversion gilt ein Einmalpreis von 2,99 €. Die Web-App verwendet Stripe Checkout mit automatischer Freischaltung, sobald das Händlerkonto im Kaufdienst eingerichtet ist.
 
 ## Primäre Dokumentation
 

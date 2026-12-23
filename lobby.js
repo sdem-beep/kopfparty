@@ -119,7 +119,7 @@
     const checked=selected.has(deck.id);
     const art=cultureArt[deck.id];
     const image=deck.id==='turkey'?'<img src="assets/turkish-tea.webp" alt="">':art?'':esc(deck.icon);
-    const editLabel=T(deck.title+' bearbeiten',deck.title+' temasını düzenle','Edit '+deck.title);
+    const editLabel=T(deck.title+' bearbeiten',deck.title+' temasını düzenle','Edit '+deck.title, 'Editar '+deck.title, 'Modifier '+deck.title);
     return `<div class="kp-culture-item">
       <button type="button" class="kp-culture-pick" data-a="pick" data-id="${esc(deck.id)}" aria-pressed="${checked}">
         <span class="kp-culture-art" aria-hidden="true" ${art?`style="--art-position:${art}"`:''}>${image}</span>
@@ -152,7 +152,7 @@
       ${regular.length?`<div class="grid kp-topic-grid">${regular.map(tile).join('')}</div>`:''}
       ${!list.length?`<div class="kp-empty">${T('Kein passendes Thema gefunden.','Uygun konu bulunamadı.','No matching topics found.')}
         ${tab==='own'?button('createTopic',T('Eigenes Thema erstellen','Konu oluştur','Create a topic'),'btn secondary','plus'):''}</div>`:''}
-      ${list.length>limit?`<div class="kp-more">${button('topicMore',T('Weitere '+(list.length-limit)+' anzeigen',(list.length-limit)+' konu daha göster','Show '+(list.length-limit)+' more'),'ghost','plus')}</div>`:''}`;
+      ${list.length>limit?`<div class="kp-more">${button('topicMore',T('Weitere '+(list.length-limit)+' anzeigen',(list.length-limit)+' konu daha göster','Show '+(list.length-limit)+' more', 'Mostrar '+(list.length-limit)+' más', 'Afficher '+(list.length-limit)+' de plus'),'ghost','plus')}</div>`:''}`;
   }
   function selectionBar(){
     const ids=[...selected];
@@ -296,7 +296,7 @@
     persist();syncDock();
   };
   switchLanguage=function(next){
-    if(page!=='home'||!['de','tr','en'].includes(next)||next===lang)return;
+    if(page!=='home'||!KopfLocale.codes.includes(next)||next===lang)return;
     persist();lang=next;save('language',lang);languageData();selected.clear();
     const stored=read('selection.v2.'+lang,[]);
     if(Array.isArray(stored))stored.filter(id=>typeof id==='string').forEach(id=>selected.add(id));
@@ -394,7 +394,7 @@
       <ul class="kp-import-list">${pack.groups.slice(0,20).map(g=>`<li>${esc(g.icon)} ${esc(g.title)}</li>`).join('')}</ul>
       <p>${T('Vorhandene Wörter bleiben erhalten. Doppelte Wörter werden zusammengeführt.','Mevcut kelimelerin korunur. Aynı kelimeler birleştirilir.','Existing words are kept. Duplicate entries are merged.')}</p>
       <label class="kp-check"><input id="kp-import-filters" type="checkbox">${T('Auch Themenauswahl und Wortfilter übernehmen','Konu seçimini ve kelime filtrelerini de aktar','Also import topic selection and word filters')}</label>
-      ${pack.language!==lang?`<p class="sub">${T('Die Oberfläche wechselt für den Import auf','İçe aktarma için dil değişecek:','The app will switch to')} ${pack.language.toUpperCase()}.</p>`:''}`,button('confirmPack',T('Wörter hinzufügen','Kelimeleri ekle','Add words'),'btn full','plus'));
+      ${pack.language!==lang?`<p class="sub">${T('Die Oberfläche wechselt für den Import auf','İçe aktarma için dil değişecek:','The app will switch to')} ${KopfLocale.names[pack.language]}.</p>`:''}`,button('confirmPack',T('Wörter hinzufügen','Kelimeleri ekle','Add words'),'btn full','plus'));
   }
   function confirmPack(){
     if(!pendingPack)return;

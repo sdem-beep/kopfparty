@@ -30,7 +30,7 @@ const KopfEditor = (() => {
   const unsaved = new Set();
   let context, state, editor, view, afterClose, opener, openerAction, openerId;
 
-  const tr = (de, turkish, en) => context.language === 'tr' ? turkish : context.language === 'en' ? en : de;
+  const tr = (...versions) => KopfLocale.text(context.language,...versions);
   const key = text => clean(text).toLocaleLowerCase(context.language);
   const searchKey = text => key(text).normalize('NFD').replace(/\p{M}/gu, '');
   const stateKey = () => 'kopfparty.editor.v1.' + context.language;
@@ -251,7 +251,7 @@ const KopfEditor = (() => {
       && (!needle || searchKey(word).includes(needle)));
     view.shown = matches.slice(0, view.limit);
     const active = view.words.reduce((sum, word) => sum + Number(!view.hidden.has(key(word))), 0);
-    find('#kp-ed-total').textContent = tr(formatCount(active) + ' aktiv', formatCount(active) + ' etkin', formatCount(active) + ' active');
+    find('#kp-ed-total').textContent = tr(formatCount(active) + ' aktiv', formatCount(active) + ' etkin', formatCount(active) + ' active', formatCount(active)+' activas', formatCount(active)+' mots actifs');
     const list = find('#kp-ed-list');
     if (!matches.length) {
       list.innerHTML = `<p class="kp-ed-empty">${needle ? tr('Kein passendes Wort gefunden.','Aramana uygun kelime yok.','No matching words.')
@@ -380,7 +380,7 @@ const KopfEditor = (() => {
     refreshWords();
     renderList();
     saved(tr(fresh.length + (fresh.length === 1 ? ' Wort hinzugefügt.' : ' Wörter hinzugefügt.'),
-      fresh.length + ' kelime eklendi.', fresh.length + (fresh.length === 1 ? ' word added.' : ' words added.')), persisted);
+      fresh.length + ' kelime eklendi.', fresh.length + (fresh.length === 1 ? ' word added.' : ' words added.'), fresh.length+(fresh.length===1?' palabra añadida.':' palabras añadidas.'), fresh.length+(fresh.length===1?' mot ajouté.':' mots ajoutés.')), persisted);
   }
 
   function toggleWord(input) {
@@ -481,7 +481,7 @@ const KopfEditor = (() => {
 
   function validatePack(raw) {
     if (!raw || typeof raw!=='object' || raw.format!=='kopfparty-pack' || raw.version!==1 ||
-      !['de','tr','en'].includes(raw.language) || !Array.isArray(raw.groups) ||
+      !KopfLocale.codes.includes(raw.language) || !Array.isArray(raw.groups) ||
       raw.groups.length>100 || !raw.additions || typeof raw.additions!=='object' || Array.isArray(raw.additions)) {
       throw new Error('Invalid Kopfparty pack');
     }

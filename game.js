@@ -27,16 +27,16 @@ function read(key,def){try{return JSON.parse(localStorage.getItem('kopfparty.'+k
 function save(key,v){try{localStorage.setItem('kopfparty.'+key,JSON.stringify(v))}catch{}}
  
 const requestedLang=new URLSearchParams(location.search).get('lang');
-let lang=['de','tr','en'].includes(requestedLang)?requestedLang:read('language','de');
-if(!['de','tr','en'].includes(lang))lang='de';
-const T=(de,tr,en)=>lang==='tr'?tr:lang==='en'?en:de;
-const num=n=>n.toLocaleString(T('de-DE','tr-TR',"en-US"));
+let lang=KopfLocale.codes.includes(requestedLang)?requestedLang:read('language','de');
+if(!KopfLocale.codes.includes(lang))lang='de';
+const T=(...versions)=>KopfLocale.text(lang,...versions);
+const num=n=>n.toLocaleString(lang);
 const count=n=>`${num(n)} ${T(n===1?'Begriff':'Begriffe','kelime',n===1?'word':'words')}`;
 const points=n=>`${n} ${T(n===1?'Punkt':'Punkte','puan',n===1?'point':'points')}`;
 const playerName=i=>T('Spieler ','Oyuncu ',"Player ")+(i+1);
 const playerCount=()=>cfg.players+T(' Spieler',' oyuncu'," players");
 const roundCount=()=>cfg.rounds+T(cfg.rounds===1?' Runde':' Runden',' tur',cfg.rounds===1?' round':' rounds');
-const labelRound=n=>T('Runde '+n,n+'. tur','Round '+n);
+const labelRound=n=>T('Runde '+n,n+'. tur','Round '+n, 'Ronda '+n, 'Manche '+n);
 const keyOf=s=>s.normalize('NFC').trim().toLocaleLowerCase(lang);
 const unique=arr=>[...new Map(arr.map(x=>[keyOf(x),x])).values()];
 const selected=new Set(['mix']);
@@ -45,7 +45,7 @@ let playerCountChosen = false;
 function classicTitle() { return T('Wer bin ich?', 'Ben Kimim?', 'Who am I?'); }
 function impostorTitle() { return T('Impostor', 'Ajan', 'Impostor'); }
 function savedOwnWords() {
- const words = read(T('words', 'words.tr', 'words.en'), []);
+ const words = read(lang==='de'?'words':'words.'+lang, []);
  return Array.isArray(words) ? words.filter(word => typeof word === 'string') : [];
 }
 const cfg={players:2,seconds:60,rounds:1,names:Array(12).fill(''),mode:'tips',tilt:read('tilt',true),sound:read('sound',true)};
@@ -55,7 +55,7 @@ function languageData(){
  document.title=T('Wer bin ich?','Ben Kimim?',"Who am I?")+' · Kopfparty';
  document.querySelector('meta[name=description]').content=T('Das Stirnratespiel für 2–12 Personen. Wählt eure Kategorien und ratet gemeinsam an einem Handy.','Tek telefonla 2–12 kişilik kelime tahmin oyunu. Kategorilerini seç, telefonu alnına tut ve tahmin et!',"A guessing game for 2–12 people sharing one phone. Pick your categories and start guessing.");
  const rawOwn = {id:'own', title:T('Eigene Begriffe','Kendi kelimelerim','Custom words'), color:'#c6abff', words:savedOwnWords()};
- const builtins = [...T(decks, trDecks, enDecks).map(d=>({...d,words:KopfEdition.words(d.id,lang)})), ...(window.KopfWorlds?.getDecks(lang) || []).map(d=>({...d,mixDefault:false}))];
+ const builtins = [...(lang==='de'?decks:lang==='tr'?trDecks:enDecks).map(d=>({...d,title:KopfLocale.title(d.id,lang,d.title),words:KopfEdition.words(d.id,lang)})), ...(window.KopfWorlds?.getDecks(lang) || []).map(d=>({...d,mixDefault:false}))];
  const trapGroups = new Map();
  for (const card of window.KopfPartyModes?.getCards(lang) || []) {
   const id = card.id || 'trap_all';
@@ -88,7 +88,7 @@ function languageData(){
  });
 }
 function switchLanguage(next){
- if(!['de','tr','en'].includes(next)||page!=='home')return;
+ if(!KopfLocale.codes.includes(next)||page!=='home')return;
  lang=next;save('language',lang);languageData();toast('');
  try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u)}catch{}
  home(false);
@@ -108,7 +108,7 @@ function tile(deck, index) {
   ? `<span class="deck-symbol" aria-hidden="true">${esc(deck.icon)}</span>`
   : `<img src="assets/${esc(deck.id)}.webp?v=3" alt="" ${index > 7 ? 'loading="lazy"' : ''}>`;
  const editLabel = deck.id === 'mix' ? T('Mix anpassen','Karışımı düzenle','Edit party mix')
-  : T(deck.title+' bearbeiten',deck.title+' kategorisini düzenle','Edit '+deck.title);
+  : T(deck.title+' bearbeiten',deck.title+' kategorisini düzenle','Edit '+deck.title, 'Editar '+deck.title, 'Modifier '+deck.title);
  const action = deck.id === 'own' ? 'own' : 'editDeck';
  return `<div class="deck-card">
   <button class="tile" data-a="pick" data-id="${esc(deck.id)}" style="--c:${deck.color}" aria-pressed="${selected.has(deck.id)}">
@@ -150,7 +150,13 @@ function editTopic(id) {
   (target || app.querySelector('[data-a=manage]'))?.focus({preventScroll:true});
  });
 }
-function langSwitch(){return `<div class="languages" role="group" aria-label="${T('Sprache wählen','Dil seç',"Choose language")}">${['de','tr','en'].map(l=>`<button data-a="language" data-lang="${l}" lang="${l}" aria-label="${l==='de'?'Deutsch':l==='tr'?'Türkçe':'English'}" title="${l==='de'?'Deutsch':l==='tr'?'Türkçe':'English'}" aria-pressed="${lang===l}">${l.toUpperCase()}</button>`).join('')}</div>`}
+function langSwitch(){
+ const name=KopfLocale.names[lang];
+ return `<label class="languages kp-language-picker"><span aria-hidden="true">🌐</span><strong aria-hidden="true">${name}</strong><span aria-hidden="true">▾</span><select data-kp-language aria-label="${esc(T('Sprache wählen','Dil seç','Choose language'))}" title="${esc(name)}">${KopfLocale.codes.map(code=>`<option value="${code}" lang="${code}" ${code===lang?'selected':''}>${KopfLocale.names[code]}</option>`).join('')}</select></label>`;
+}
+document.addEventListener('change',event=>{
+ if(event.target.matches('[data-kp-language]'))switchLanguage(event.target.value);
+});
 function home(scroll=true){
  const imp = gameType === 'impostor';
  const titleLine = imp ? [T('Wer','Ajan','Spot the'),T('blufft?','kim?','spy!')] : [T('Wer bin','Ben','Who'),T('ich?','Kimim?','am I?')];
@@ -188,7 +194,7 @@ function ownCount(){
  const b=$('[data-a=saveOwn]');b.disabled=long||(!list.length&&!savedOwnWords().length);
  b.innerHTML=ic('check')+(list.length?T('Speichern & auswählen','Kaydet ve seç',"Save and select"):T('Gespeicherte Liste löschen','Kayıtlı listeyi sil',"Delete saved list"));
 }
-function applyOwn(){let list=customWords();save(T('words','words.tr',"words.en"),list);languageData();if(list.length){selected.delete('mix');selected.add('own')}else{selected.delete('own');if(!selected.size)selected.add('mix')}close();home(false);toast(list.length?count(list.length)+T(' gespeichert',' kaydedildi'," saved"):T('Liste gelöscht','Liste silindi',"List deleted"))}
+function applyOwn(){let list=customWords();save(lang==='de'?'words':'words.'+lang,list);languageData();if(list.length){selected.delete('mix');selected.add('own')}else{selected.delete('own');if(!selected.size)selected.add('mix')}close();home(false);toast(list.length?count(list.length)+T(' gespeichert',' kaydedildi'," saved"):T('Liste gelöscht','Liste silindi',"List deleted"))}
 function impRuleText() {
  return cfg.players === 2
   ? T('Wortduell zu zweit. Eine Person kennt das Wort und gibt bis zu drei Hinweise. Die andere kennt das Thema und hat einen Rateversuch.',
@@ -237,7 +243,7 @@ async function copy(){let ok=false;try{await navigator.clipboard.writeText(link(
 
 function options(k,values,labels){return `<div class="options" role="group" aria-labelledby="${k}Label">${values.map((v,i)=>`<button class="opt" data-a="option" data-key="${k}" data-v="${v}" aria-pressed="${cfg[k]===v}">${labels?labels[i]:v}</button>`).join('')}</div>`}
 function switcher(k,title,sub){return `<button class="switchrow" data-a="${k}" role="switch" aria-checked="${cfg[k]}"><span>${title}<small>${sub}</small></span><i class="switch"></i></button>`}
-function names(){return Array.from({length:cfg.players},(_,i)=>`<label class="name">${av(i)}<input data-name="${i}" maxlength="18" autocomplete="off" aria-label="${T('Name für '+playerName(i),playerName(i)+' adı','Name for '+playerName(i))}" placeholder="${playerName(i)}" value="${esc(cfg.names[i])}"></label>`).join('')}
+function names(){return Array.from({length:cfg.players},(_,i)=>`<label class="name">${av(i)}<input data-name="${i}" maxlength="18" autocomplete="off" aria-label="${T('Name für '+playerName(i),playerName(i)+' adı','Name for '+playerName(i), 'Nombre de '+playerName(i), 'Nom de '+playerName(i))}" placeholder="${playerName(i)}" value="${esc(cfg.names[i])}"></label>`).join('')}
 function pool(){const source=selected.has('mix')?KopfEditor.mixDecks():[...activeDecks,own].filter(d=>selected.has(d.id));const map=new Map();for(const d of source)for(const word of d.words)if(!map.has(keyOf(word)))map.set(keyOf(word),{word,id:d.id,title:d.title});return [...map.values()]}
 function setup(){toast('');let cards=pool(),cats=tiles.filter(d=>selected.has(d.id)).map(d=>d.title).join(', ');
  const groupSettings = `<div id="playersLabel" class="field">${T('Wie viele spielen mit?','Kaç kişi oynuyor?',"How many players?")}</div>${options('players',[2,3,4,5,6])}<div class="names">${names()}</div><p class="sub">${T('Ihr könnt die Namen frei lassen.','İsimleri boş bırakabilirsiniz.',"Names are optional.")}</p>`;

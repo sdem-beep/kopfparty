@@ -50,7 +50,7 @@ window.KopfBidding = (() => {
   function auction() {
     return `<p class="bid-caption">${T('Am Zug','Sıradaki','Up next')}</p>${person(match.active)}
       <p>${match.bid ? T('Letztes Gebot','Son teklif','Last bid')+' · '+esc(match.names[match.bidder])+' · <b>'+match.bid+'</b>' : T('Wie viele passende Begriffe schaffst du in 30 Sekunden?', '30 saniyede konuyla ilgili kaç kelime sayabilirsin?', 'How many different things can you name in 30 seconds?')}</p>
-      ${match.bid < 99 ? stepper('bid',match.draft,T('Dein Gebot','Teklifin','Your bid'),match.bid+1,99)+choice('offer',T(match.draft+' bieten',match.draft+' teklif et','Bid '+match.draft)) : ''}
+      ${match.bid < 99 ? stepper('bid',match.draft,T('Dein Gebot','Teklifin','Your bid'),match.bid+1,99)+choice('offer',T(match.draft+' bieten',match.draft+' teklif et','Bid '+match.draft, 'Apuesta: '+match.draft, 'Enchère : '+match.draft)) : ''}
       ${match.bid ? choice('challenge',T('Beweis es!','Kanıtla!','Prove it!'),'btn secondary') : ''}`;
   }
   function proof() {
@@ -85,7 +85,7 @@ window.KopfBidding = (() => {
     else body = proof();
     show(`<main class="bid-stage"><header><b>🔔 ${title()}</b>${choice('exit',T('Menü','Menü','Menu'),'bid-menu')}</header>
       <section class="bid-card"><p class="bid-round">${final ? T('Endstand','Sonuçlar','Final scores') :
-        T('Runde','Tur','Round')+' '+(match.round+1)+' / '+match.rounds}</p>
+        T('Runde','Tur','Round','Ronda','Manche')+' '+(match.round+1)+' / '+match.rounds}</p>
         <h1>${final ? title() : esc(topic())}</h1>${body}</section></main>`, final ? 'bidding-final' : 'bidding');
   }
   function pauseClock() {
@@ -114,7 +114,7 @@ window.KopfBidding = (() => {
       const el = document.querySelector('[data-bid="'+key+direction+'"]'); if (el) el.disabled = match[field] === limit;
     }
     const offer = document.querySelector('[data-bid="offer"]');
-    if(offer) offer.textContent = T(match.draft+' bieten',match.draft+' teklif et','Bid '+match.draft);
+    if(offer) offer.textContent = T(match.draft+' bieten',match.draft+' teklif et','Bid '+match.draft, 'Apuesta: '+match.draft, 'Enchère : '+match.draft);
     window.KopfSession?.checkpoint();
   }
   document.addEventListener('click', e=>{

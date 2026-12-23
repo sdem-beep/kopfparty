@@ -9,7 +9,7 @@ Redaktioneller Stand: 23. Dezember 2026. Die Kataloge werden pro Edition und Spr
 - 16 Pakete für Anime, Manga und Animation: allgemeine Anime/Manga-Begriffe, Animefiguren, Naruto, One Piece, Dragon Ball, Sailor Moon, Studio Ghibli, Pokémon, Demon Slayer, Attack on Titan, Spy × Family, Jujutsu Kaisen, Disneyfiguren, Pixarfiguren, Cartoonfiguren und weitere Animationsfilme.
 - Die 113 Länder-, Kultur- und Fanpakete enthalten insgesamt 3.390 Einträge in Free bzw. 15.142 Einträge in Pro je Sprache. Ein Begriff kann in mehreren passenden Paketen vorkommen.
 - Die Länderpakete kombinieren redaktionelle Begriffe und ausgewählte, lokalisierte Orts- und Landschaftsnamen aus [GeoNames](https://www.geonames.org/). Die Ortsnamen stammen aus den [Länderdateien](https://download.geonames.org/export/dump/) unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Deutsch, Türkisch und Englisch sind durchgehend vorhanden. Eigennamen und lokale Bezeichnungen bleiben teilweise identisch. Geläufige übersetzbare Sachbegriffe und Titel sind lokalisiert.
+- Deutsch, Türkisch, Englisch, Spanisch und Französisch sind durchgehend vorhanden. Eigennamen und lokale Bezeichnungen bleiben teilweise identisch. Geläufige übersetzbare Sachbegriffe und Titel sind lokalisiert.
 
 Die Pakete sind eine Auswahl für Ratespiele. Sie bilden kein vollständiges Bild eines Landes ab und behaupten nicht, dass alle Menschen dort dieselben Bräuche, Gerichte oder Vorlieben teilen. Geteilte Traditionen dürfen in mehreren Ländern vorkommen. Die groben Bereichsbezeichnungen dienen der Navigation; insbesondere transkontinentale Länder lassen sich nicht auf einen einzigen Kulturraum reduzieren.
 
@@ -65,4 +65,4 @@ Fanpakete enthalten Namen und kurze Spielbegriffe. Die enthaltenen Emojis sind a
 
 ## Prüfung
 
-Die Katalogprüfung zählt die spielbaren Karten nach Normalisierung und Duplikatabgleich in Deutsch, Türkisch und Englisch. Die Editionsprüfung umfasst alle 136 offiziellen Pakete, die drei Sperrwörter jeder Wörterfallenkarte sowie eigene Begriffe, Sprachwechsel und erneutes Öffnen.
+Die Katalogprüfung zählt die spielbaren Karten nach Normalisierung und Duplikatabgleich in Deutsch, Türkisch, Englisch, Spanisch und Französisch. Die Editionsprüfung umfasst alle 136 offiziellen Pakete, die drei Sperrwörter jeder Wörterfallenkarte sowie eigene Begriffe, Sprachwechsel und erneutes Öffnen.

@@ -6,8 +6,8 @@ window.KopfKoffer = (() => {
   let showingChoices = false;
 
   const title = () => T('Koffer-Chaos', 'Bavul Karmaşası', 'Suitcase Chaos');
-  const labelRound = n => T('Runde ' + n, n + '. tur', 'Round ' + n);
-  const pts = n => T(n + (n === 1 ? ' Punkt' : ' Punkte'), n + ' puan', n + (n === 1 ? ' point' : ' points'));
+  const labelRound = n => T('Runde ' + n, n + '. tur', 'Round ' + n, 'Ronda '+n, 'Manche '+n);
+  const pts = n => T(n + (n === 1 ? ' Punkt' : ' Punkte'), n + ' puan', n + (n === 1 ? ' point' : ' points'), n+(n===1?' punto':' puntos'), n+(n===1?' point':' points'));
   const wordKey = word => word.normalize('NFC').trim().toLocaleLowerCase(lang);
   const sample = (ids, count) => shuffled(ids).slice(0, count);
   const copy = value => JSON.parse(JSON.stringify(value));
@@ -128,7 +128,7 @@ window.KopfKoffer = (() => {
     scores.sort((a,b) => b.score - a.score);
     const winners = scores.filter(row => row.score === scores[0].score);
     const lead = winners.length === 1 ?
-      T(esc(winners[0].name) + ' gewinnt!', esc(winners[0].name) + ' kazandı!', esc(winners[0].name) + ' wins!') :
+      T(esc(winners[0].name) + ' gewinnt!', esc(winners[0].name) + ' kazandı!', esc(winners[0].name) + ' wins!', '¡Gana '+esc(winners[0].name)+'!', esc(winners[0].name)+' gagne !') :
       T('Gleichstand!', 'Berabere!', 'It’s a tie!');
     return `<div class="kpcase-icon" aria-hidden="true">🏆</div><h1>${lead}</h1><div class="kpcase-ranking">${scores.map(row =>
       `<div>${av(row.i)}<strong>${esc(row.name)}</strong><span>${pts(row.score)}</span></div>`).join('')}</div>
