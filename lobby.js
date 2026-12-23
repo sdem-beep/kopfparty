@@ -221,7 +221,7 @@
       ${switcher('sound',T('Spieltöne','Oyun sesleri','Game sounds'),T('Countdown und Rückmeldungen.','Geri sayım ve bildirimler.','Countdown and feedback sounds.'))}</details>`;
     dialog(T('Eure Runde','Grubunuz','Your group'),`<p class="kp-setup-game">${typeIcons[gameType]} ${typeNames()[gameType]} · ${count(cards.length)}</p>
       ${gameType!=='impostor'?`<div class="kp-grouping" role="group" aria-label="${T('Einzeln oder Teams','Kişiler veya takımlar','Players or teams')}"><button data-a="groupPeople" aria-pressed="${!cfg.teamMode}">${T('Personen','Kişiler','Players')}</button><button data-a="groupTeams" aria-pressed="${cfg.teamMode}">${T('Teams','Takımlar','Teams')}</button></div>`:''}
-      ${groupCount()}<p class="sub center">${T('Tippe auf eine Figur, um deinen Charakter zu gestalten.','Karakterini tasarlamak için bir figüre dokun.','Tap a character to make it your own.')}</p>
+      ${groupCount()}<p class="sub center">${T('Tippe neben deinem Namen auf „Ändern“ und wähle einen Menschen, ein Tier oder ein Monster.','Adının yanındaki “Değiştir” düğmesine dokun ve insan, hayvan veya canavar seç.','Tap Edit beside your name to choose a person, animal or monster.')}</p>
       <div class="names kp-roster">${names()}</div>
       ${cfg.teamMode?`<p class="sub">${T('Ein Feld pro Team. Innerhalb des Teams wechselt ihr euch ab.','Her takım için bir alan. Takım içinde sırayla oynayın.','One entry per team. Take turns within your team.')}</p>`:''}
       ${timing}${advanced}`,button('new',gameType==='impostor'?T('Rollen verteilen','Rolleri dağıt','Deal roles'):T('Los geht’s','Başlayalım','Let’s play'),'btn full','play'));
@@ -402,4 +402,3 @@
     },200);
   }
 })();
-

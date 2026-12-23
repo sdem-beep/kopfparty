@@ -16,9 +16,9 @@ Für Impostor spielen Einzelpersonen; bei zwei Personen startet das bestehende W
 
 ## Charaktere
 
-Zwölf lokale Spielerprofile. Menschen oder zwölf Tiere. Menschliche Figuren besitzen drei getrennte Geschlechtsoptionen (Weiblich, Männlich, Divers) und frei kombinierbare Hauttöne, Gesichtsformen, Augen, Nase, Mund, Frisuren, Haarfarben und Accessoires einschließlich optionalem Hijab. Geschlecht und Nationalität bestimmen keine Gestaltung.
+Zwölf lokale Spielerprofile. Zur Auswahl stehen Menschen, zwölf Tiere und sechs lustige Monster. Menschliche Figuren besitzen drei getrennte Geschlechtsoptionen (Weiblich, Männlich, Divers) und frei kombinierbare Hauttöne, Gesichtsformen, Augen, Nase, Mund, Frisuren, Haarfarben und Accessoires einschließlich optionalem Hijab. Geschlecht und Nationalität bestimmen keine Gestaltung.
 
-Die Figuren sind eigene SVG-Grafiken ohne externe Bilddienste.
+Menschen und Tiere werden als eigene SVG-Grafiken im Browser gezeichnet. Die sechs Monsterporträts sind in einer lokalen WebP-Bilddatei gebündelt und stehen nach der Offline-Vorbereitung auch ohne Internet bereit.
 
 ## Themen
 
@@ -58,4 +58,3 @@ Bei Änderungen muss die Cache-Version in `sw.js` angehoben werden. Neue Dateien
 Die Figuren des Charaktereditors sind eigene Darstellungen. Fanpakete enthalten kurze Textbegriffe, keine zusätzlich übernommenen Figurenbilder oder Logos. Das ist keine Aussage über eine pauschale kommerzielle Nutzungsfreigabe. Markenauftritt, Namen, alle bestehenden Illustrationen und sonstige Inhalte müssen vor einem kommerziellen Store-Release geprüft werden.
 
 Die Schriften Lilita One und Nunito sind unter der SIL Open Font License eingebunden. Lizenztexte liegen unter `assets/`.
-

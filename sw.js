@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='kopfparty-app-2026-12-23-v5';
-const CORE=["assets/animals.webp","assets/confetti.svg","assets/fairy.webp","assets/film.webp","assets/food.webp","assets/football.webp","assets/games.webp","assets/icon.png","assets/icon.svg","assets/jobs.webp","assets/kids.webp","assets/lilita.ttf","assets/logo.webp","assets/mime.webp","assets/mint.webp","assets/mix.webp","assets/music.webp","assets/nunito.ttf","assets/own.webp","assets/pink.webp","assets/question.webp","assets/retro.webp","assets/ribbon.webp","assets/spark.webp","assets/spielcode-de.svg","assets/spielcode-en.svg","assets/spielcode-tr.svg","assets/spielcode.svg","assets/stars.webp","assets/turkey.webp","assets/world.webp","auswahl.css","decks.js","editor.css","editor.js","english.js","game.css","game.js","impostor.css","impostor.js","index.html","play.js","turkce.js","worlds.js","characters.js","characters.css","party-modes.js","party-modes.css","lobby.js","lobby.css","app-tools.js","manifest.webmanifest","assets/app-192.png","assets/app-512.png"];
+const CACHE='kopfparty-app-2026-12-23-v6';
+const CORE=["assets/animals.webp","assets/confetti.svg","assets/fairy.webp","assets/film.webp","assets/food.webp","assets/football.webp","assets/games.webp","assets/icon.png","assets/icon.svg","assets/jobs.webp","assets/kids.webp","assets/lilita.ttf","assets/logo.webp","assets/mime.webp","assets/mint.webp","assets/mix.webp","assets/music.webp","assets/nunito.ttf","assets/own.webp","assets/pink.webp","assets/question.webp","assets/retro.webp","assets/ribbon.webp","assets/spark.webp","assets/spielcode-de.svg","assets/spielcode-en.svg","assets/spielcode-tr.svg","assets/spielcode.svg","assets/stars.webp","assets/turkey.webp","assets/world.webp","auswahl.css","decks.js","editor.css","editor.js","english.js","game.css","game.js","impostor.css","impostor.js","index.html","play.js","turkce.js","worlds.js","characters.js","characters.css","party-modes.js","party-modes.css","lobby.js","lobby.css","app-tools.js","manifest.webmanifest","assets/app-192.png","assets/app-512.png","assets/monster-friends.webp"];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)));
 });
@@ -30,4 +30,3 @@ self.addEventListener('fetch',event=>{
     return fetch(event.request);
   })());
 });
-
