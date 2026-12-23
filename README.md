@@ -18,7 +18,7 @@ Für Impostor spielen Einzelpersonen; bei zwei Personen startet das bestehende W
 
 Bis zu zwölf Spielerplätze. Über „Profile“ lassen sich Namen zusammen mit ihren Figuren auf dem Gerät speichern und in späteren Runden auf einem beliebigen Platz auswählen. Zur Auswahl stehen Menschen, zwölf Tiere und zwölf Monster – darunter sechs lustige Monster und sechs Griesgrame. Menschliche Figuren besitzen drei getrennte Geschlechtsoptionen (Weiblich, Männlich, Divers) und frei kombinierbare Hauttöne, Gesichtsformen, Augen, Nase, Mund, Frisuren, Haarfarben und Accessoires einschließlich optionalem Hijab. Geschlecht und Nationalität bestimmen keine Gestaltung.
 
-Menschen und Tiere werden als eigene SVG-Grafiken im Browser gezeichnet. Die zwölf Monsterporträts sind in zwei lokalen WebP-Bilddateien gebündelt und stehen nach der Offline-Vorbereitung auch ohne Internet bereit.
+Menschen, Tiere und Monster haben illustrierte 3D-Porträts. Für Menschen färbt und formt der Browser das gewählte Porträt und ergänzt Brillen, Bart und Sommersprossen. Bei den zwölf Tierarten lassen sich Halstuch und Hintergrund einfärben. Alle Porträtdateien stehen nach der Offline-Vorbereitung auch ohne Internet bereit.
 
 ## Themen
 

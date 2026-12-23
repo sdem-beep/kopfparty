@@ -168,3 +168,13 @@
 @media(max-width:335px) {
   .kp-monster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.kp-human-portrait,.kp-animal-portrait{display:block;position:relative;overflow:hidden;isolation:isolate;width:100%;aspect-ratio:1;border-radius:27%;background-color:var(--portrait-bg,#dacbf6);background-image:linear-gradient(145deg,#fff3,transparent 58%,#3f225712);box-shadow:inset 0 0 0 1px #ffffff70;line-height:0}
+.kp-avatar>.kp-human-portrait,.kp-avatar>.kp-animal-portrait{align-self:center}
+.kp-human-model,.kp-human-portrait>.kp-character-svg,.kp-photo-fallback,.kp-animal-art,.kp-animal-scarf{display:block;position:absolute;inset:0;width:100%;height:100%}
+.kp-animal-art{visibility:hidden;overflow:hidden}
+.kp-animal-portrait[data-loaded]>.kp-animal-art{visibility:visible}
+.kp-animal-portrait[data-loaded]>.kp-photo-fallback{display:none}
+.kp-animal-art img.kp-animal-model{position:absolute;left:var(--animal-left);top:var(--animal-top);display:block;width:300%;height:200%;max-width:none;max-height:none;object-fit:fill;pointer-events:none}
+.kp-char-animal .kp-animal-portrait{width:min(100%,100px)}
+.kp-char-animal .kp-photo-fallback .kp-character-svg{width:100%}
