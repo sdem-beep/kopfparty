@@ -21,8 +21,8 @@ window.KopfCharacters = (() => {
     ['tiger', 'Tiger', 'Kaplan', 'Tiger'], ['wolf', 'Wolf', 'Kurt', 'Wolf'],
     ['raccoon', 'Waschbär', 'Rakun', 'Raccoon'], ['koala', 'Koala', 'Koala', 'Koala']
   ];
-  // Row-major order matches the six equal tiles in monster-friends.webp.
-  const monsters = [
+  // Each group's six portraits follow the row-major order of its local atlas.
+  const friends = [
     ['blob', 'Wackelblob', 'Jöle', 'Jellyblob'],
     ['fluffhorn', 'Flauschhorn', 'Pofuduk Boynuz', 'Fluffhorn'],
     ['jazzbat', 'Jazzflügel', 'Caz Kanat', 'Jazzwing'],
@@ -30,6 +30,19 @@ window.KopfCharacters = (() => {
     ['cyclops', 'Kullerauge', 'Tek Göz', 'Wink'],
     ['cloudyeti', 'Wolkenyeti', 'Bulut Yetisi', 'Cloud Yeti']
   ];
+  const grumps = [
+    ['brummfels', 'Brummfels', 'Somurtkan Kaya', 'Grumble Rock'],
+    ['schmollmolch', 'Schmollmolch', 'Küskün Semender', 'Pouty Newt'],
+    ['grummelwolke', 'Grummelwolke', 'Huysuz Bulut', 'Grumble Cloud'],
+    ['muffelmotte', 'Muffelmotte', 'Somurtuk Güve', 'Moody Moth'],
+    ['stachelstunk', 'Stachelstunk', 'Huysuz Diken', 'Prickle Grump'],
+    ['miesmuschel', 'Miesmuschel', 'Küskün Midye', 'Crabby Clam']
+  ];
+  const monsterPacks = [
+    {id:'friends', title:['Lustige Monster', 'Neşeli canavarlar', 'Silly monsters'], members:friends},
+    {id:'grumps', title:['Griesgrame', 'Huysuzlar', 'Grumps'], members:grumps}
+  ];
+  const monsters = monsterPacks.flatMap(pack => pack.members);
   const kinds = [
     ['human', 'Mensch', 'İnsan', 'Human'],
     ['animal', 'Tier', 'Hayvan', 'Animal'],
@@ -91,7 +104,7 @@ window.KopfCharacters = (() => {
     const i = clampIndex(index);
     return {
       kind:i % 3 === 2 ? 'animal' : 'human', species:species[i][0], gender:genders[i % 3][0],
-      monster:monsters[i % monsters.length][0],
+      monster:friends[i % friends.length][0],
       skin:skins[(i * 3) % skins.length], face:faces[i % faces.length][0],
       eyes:eyes[i % eyes.length][0], nose:noses[(i + 2) % noses.length][0],
       mouth:mouths[i % mouths.length][0], brows:brows[i % brows.length][0],
@@ -303,11 +316,16 @@ window.KopfCharacters = (() => {
     return `<svg class="kp-character-svg" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><radialGradient id="${uid}-bg" cx="30%" cy="18%" r="90%"><stop stop-color="${mix(p.backdrop, '#ffffff', .45)}"/><stop offset=".65" stop-color="${p.backdrop}"/><stop offset="1" stop-color="${mix(p.backdrop, '#655078', .18)}"/></radialGradient><linearGradient id="${uid}-skin" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="${mix(p.skin, '#fff7e8', .2)}"/><stop offset=".65" stop-color="${p.skin}"/><stop offset="1" stop-color="${mix(p.skin, '#6d4035', .14)}"/></linearGradient><linearGradient id="${uid}-hair" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="${mix(p.hairColor, '#e8d4c6', .18)}"/><stop offset=".6" stop-color="${p.hairColor}"/><stop offset="1" stop-color="${mix(p.hairColor, '#161528', .2)}"/></linearGradient><linearGradient id="${uid}-shirt" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="${mix(p.outfitColor, '#fff7e9', .28)}"/><stop offset=".55" stop-color="${p.outfitColor}"/><stop offset="1" stop-color="${mix(p.outfitColor, '#39234f', .25)}"/></linearGradient><linearGradient id="${uid}-wrap" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="${mix(p.headwearColor, '#fff6e8', .3)}"/><stop offset=".5" stop-color="${p.headwearColor}"/><stop offset="1" stop-color="${mix(p.headwearColor, '#342640', .28)}"/></linearGradient><clipPath id="${uid}-clip"><rect x="4" y="4" width="120" height="120" rx="35"/></clipPath><filter id="${uid}-shadow" x="-40%" y="-30%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#49364a" flood-opacity=".18"/></filter></defs><rect x="3" y="3" width="122" height="122" rx="36" fill="url(#${uid}-bg)" stroke="#fff" stroke-opacity=".85" stroke-width="2"/><g clip-path="url(#${uid}-clip)"><circle cx="100" cy="27" r="15" fill="#fff" opacity=".22"/><circle cx="20" cy="86" r="23" fill="#fff" opacity=".16"/><g filter="url(#${uid}-shadow)">${p.kind === 'animal' ? animal(p,uid) : human(p,uid)}</g></g><path d="M19 30Q21 15 37 14" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="3" stroke-linecap="round"/><rect x="4" y="4" width="120" height="120" rx="35" fill="none" stroke="#fff" stroke-opacity=".38"/></svg>`;
   }
 
+  function monsterPack(id) {
+    return monsterPacks.find(pack => pack.members.some(row => row[0] === id)) || monsterPacks[0];
+  }
+
   function monsterPortrait(id) {
-    const index = Math.max(0, monsters.findIndex(row => row[0] === id));
+    const pack = monsterPack(id);
+    const index = Math.max(0, pack.members.findIndex(row => row[0] === id));
     const x = (index % 3) * 50;
     const y = Math.floor(index / 3) * 100;
-    return `<span class="kp-monster-portrait" data-monster-id="${monsters[index][0]}"
+    return `<span class="kp-monster-portrait" data-monster-id="${pack.members[index][0]}" data-monster-pack="${pack.id}"
       style="--kp-monster-x:${x}%;--kp-monster-y:${y}%" aria-hidden="true"></span>`;
   }
 
@@ -321,14 +339,30 @@ window.KopfCharacters = (() => {
     return label(kinds[0]);
   }
 
-  function monsterPicker(draft) {
-    const options = monsters.map(row => `<button type="button" class="kp-monster-option"
+  function monsterOptions(pack, draft) {
+    return pack.members.map(row => `<button type="button" class="kp-monster-option"
       data-char-field="monster" data-char-value="${row[0]}" aria-pressed="${draft.monster === row[0]}">
       ${monsterPortrait(row[0])}<span class="kp-monster-label">${escape(label(row))}</span>
       <span class="kp-monster-check" aria-hidden="true">✓</span></button>`).join('');
+  }
+
+  function monsterPicker(draft) {
+    const activePack = monsterPack(draft.monster);
+    const controls = monsterPacks.map(pack => `<button type="button" data-char-pack="${pack.id}"
+      aria-pressed="${activePack.id === pack.id}" aria-controls="kp-monster-grid">${escape(tr(...pack.title))}</button>`).join('');
     return `<div data-char-monster ${draft.kind === 'monster' ? '' : 'hidden'}>
       <fieldset class="kp-char-field"><legend>${escape(tr('Wähle dein Monster','Canavarını seç','Choose your monster'))}</legend>
-      <div class="kp-monster-grid">${options}</div></fieldset></div>`;
+      <div class="kp-monster-packs" role="group" aria-label="${escape(tr('Monstergruppe','Canavar grubu','Monster group'))}">${controls}</div>
+      <div class="kp-monster-grid" id="kp-monster-grid" data-monster-grid="${activePack.id}">${monsterOptions(activePack,draft)}</div></fieldset></div>`;
+  }
+
+  function switchMonsterPack(session, packId) {
+    const nextPack = monsterPacks.find(pack => pack.id === packId);
+    const currentPack = monsterPack(session.draft.monster);
+    if (!nextPack || nextPack === currentPack) return;
+    session.monsterChoices[currentPack.id] = session.draft.monster;
+    session.draft.monster = session.monsterChoices[nextPack.id] || nextPack.members[0][0];
+    update(session, tr(...nextPack.title) + ' · ' + characterName(session.draft));
   }
 
   function render(index, optionalClass = '') {
@@ -364,6 +398,15 @@ window.KopfCharacters = (() => {
     m.querySelector('[data-char-human]').hidden = p.kind !== 'human';
     m.querySelector('[data-char-animal]').hidden = p.kind !== 'animal';
     m.querySelector('[data-char-monster]').hidden = p.kind !== 'monster';
+    const pack = monsterPack(p.monster);
+    m.querySelectorAll('[data-char-pack]').forEach(control => {
+      control.setAttribute('aria-pressed', String(pack.id === control.dataset.charPack));
+    });
+    const grid = m.querySelector('[data-monster-grid]');
+    if (grid.dataset.monsterGrid !== pack.id) {
+      grid.dataset.monsterGrid = pack.id;
+      grid.innerHTML = monsterOptions(pack, p);
+    }
     m.querySelector('[data-char-colors]').hidden = p.kind === 'monster';
     m.querySelector('[data-char-action="reset"]').disabled = Object.keys(p).every(field => session.original[field] === p[field]);
     m.querySelector('[data-char-hair-note]').hidden = p.headwear !== 'hijab';
@@ -378,7 +421,7 @@ window.KopfCharacters = (() => {
   function randomize(session) {
     const next = {...session.draft};
     if (next.kind === 'monster') {
-      next.monster = pick(monsters.filter(row => row[0] !== next.monster))[0];
+      next.monster = pick(monsterPack(next.monster).members.filter(row => row[0] !== next.monster))[0];
       session.draft = next;
       update(session, tr('Neues Monster', 'Yeni canavar', 'New monster') + ' · ' + characterName(next));
       return;
@@ -433,7 +476,7 @@ window.KopfCharacters = (() => {
     const m = document.getElementById('modal');
     if (!m || typeof dialog !== 'function') return false;
     const original = get(index);
-    const session = {index:clampIndex(index), original, draft:{...original}, modal:m, onDone, opener:document.activeElement, tab:'face', done:false};
+    const session = {index:clampIndex(index), original, draft:{...original}, monsterChoices:{}, modal:m, onDone, opener:document.activeElement, tab:'face', done:false};
     active = session;
     const title = tr('Deine Spielfigur','Oyun karakterin','Your character');
     const foot = `<div class="kp-char-footer"><button type="button" class="kp-char-cancel" data-char-action="cancel">${escape(tr('Abbrechen','İptal','Cancel'))}</button><button type="button" class="kp-char-save" data-char-action="save"><span aria-hidden="true">✓</span> ${escape(tr('Figur speichern','Karakteri kaydet','Save character'))}</button></div>`;
@@ -446,7 +489,7 @@ window.KopfCharacters = (() => {
       closeButton.setAttribute('aria-label', tr('Abbrechen und zurück','İptal et ve geri dön','Cancel and return'));
     }
     session.onClick = event => {
-      const target = event.target.closest('[data-char-action],[data-char-field],[data-char-tab]');
+      const target = event.target.closest('[data-char-action],[data-char-field],[data-char-tab],[data-char-pack]');
       if (!target || !m.contains(target) || active !== session) return;
       event.preventDefault();
       if (target.dataset.charAction === 'cancel') return finish(session, false);
@@ -454,11 +497,13 @@ window.KopfCharacters = (() => {
       if (target.dataset.charAction === 'random') return randomize(session);
       if (target.dataset.charAction === 'reset') {
         session.draft = {...session.original};
+        session.monsterChoices = {};
         update(session, tr('Änderungen zurückgesetzt.', 'Değişiklikler geri alındı.', 'Changes undone.'));
         m.querySelector('[data-char-field="kind"][aria-pressed="true"]')?.focus({preventScroll:true});
         return;
       }
       if (target.dataset.charTab) return selectTab(session, target.dataset.charTab);
+      if (target.dataset.charPack) return switchMonsterPack(session, target.dataset.charPack);
       const field = target.dataset.charField;
       if (field === 'freckles') session.draft.freckles = !session.draft.freckles;
       else session.draft[field] = target.dataset.charValue;
@@ -466,6 +511,17 @@ window.KopfCharacters = (() => {
       update(session);
     };
     session.onKey = event => {
+      const pack = event.target.closest('[data-char-pack]');
+      if (pack && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+        event.preventDefault();
+        const controls = [...m.querySelectorAll('[data-char-pack]')];
+        const current = controls.indexOf(pack);
+        const next = event.key === 'Home' ? controls[0] : event.key === 'End' ? controls[controls.length - 1]
+          : controls[(current + (event.key === 'ArrowRight' ? 1 : -1) + controls.length) % controls.length];
+        switchMonsterPack(session, next.dataset.charPack);
+        next.focus({preventScroll:true});
+        return;
+      }
       const tab = event.target.closest('[data-char-tab]');
       if (!tab || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
       event.preventDefault();

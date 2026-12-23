@@ -16,9 +16,9 @@ Für Impostor spielen Einzelpersonen; bei zwei Personen startet das bestehende W
 
 ## Charaktere
 
-Zwölf lokale Spielerprofile. Zur Auswahl stehen Menschen, zwölf Tiere und sechs lustige Monster. Menschliche Figuren besitzen drei getrennte Geschlechtsoptionen (Weiblich, Männlich, Divers) und frei kombinierbare Hauttöne, Gesichtsformen, Augen, Nase, Mund, Frisuren, Haarfarben und Accessoires einschließlich optionalem Hijab. Geschlecht und Nationalität bestimmen keine Gestaltung.
+Zwölf lokale Spielerprofile. Zur Auswahl stehen Menschen, zwölf Tiere und zwölf Monster – darunter sechs lustige Monster und sechs Griesgrame. Menschliche Figuren besitzen drei getrennte Geschlechtsoptionen (Weiblich, Männlich, Divers) und frei kombinierbare Hauttöne, Gesichtsformen, Augen, Nase, Mund, Frisuren, Haarfarben und Accessoires einschließlich optionalem Hijab. Geschlecht und Nationalität bestimmen keine Gestaltung.
 
-Menschen und Tiere werden als eigene SVG-Grafiken im Browser gezeichnet. Die sechs Monsterporträts sind in einer lokalen WebP-Bilddatei gebündelt und stehen nach der Offline-Vorbereitung auch ohne Internet bereit.
+Menschen und Tiere werden als eigene SVG-Grafiken im Browser gezeichnet. Die zwölf Monsterporträts sind in zwei lokalen WebP-Bilddateien gebündelt und stehen nach der Offline-Vorbereitung auch ohne Internet bereit.
 
 ## Themen
 
