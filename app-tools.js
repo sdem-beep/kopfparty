@@ -4,10 +4,11 @@ window.KopfSession = (() => {
   const KEY='session.v2';
   let restoring=false;
   function clear(){
+    if(window.KopfEdition?.isPreviewSession())return;
     try{localStorage.removeItem('kopfparty.'+KEY);localStorage.removeItem('kopfparty.party.session.v1');}catch{}
   }
   function checkpoint(){
-    if(restoring||typeof page==='undefined'||page==='home')return;
+    if(window.KopfEdition?.isPreviewSession()||restoring||typeof page==='undefined'||page==='home')return;
     if(['final','party-final','casting-final','koffer-final','bidding-final'].includes(page)){clear();return;}
     let payload=null;
     if(window.KopfLobby.extraGames()[page]){
@@ -30,6 +31,7 @@ window.KopfSession = (() => {
     try{localStorage.setItem('kopfparty.'+KEY,JSON.stringify(record));}catch{}
   }
   function get(){
+    if(window.KopfEdition?.isPreviewSession())return null;
     const saved=read(KEY,null);
     return saved&&saved.version===2&&KopfLocale.codes.includes(saved.language)&&['classic','impostor','party',...Object.keys(window.KopfLobby.extraGames())].includes(saved.kind)?saved:null;
   }

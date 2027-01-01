@@ -34,6 +34,8 @@ Kopfparty Free enthält alle acht Spiele und 30 Begriffe je offiziellem Paket. P
 
 Wörterfallen bietet zehn Pakete mit jeweils 30 Karten in Free und 134 in Pro. Jede Karte enthält ein Zielwort und drei dazugehörige Sperrwörter. Das Spiel berücksichtigt die gespeicherten Ausschlüsse. Pro kostet einmalig 2,99 €. Sobald das Händlerkonto angebunden ist, führt „Pro kaufen“ zu Stripe Checkout. Nach der Zahlungsbestätigung schaltet die Web-App alle Wortpakete automatisch frei. Unter „Pro“ lässt sich der persönliche Kaufbeleg für einen Gerätewechsel sichern und wieder einlesen. Bereits ausgegebene Freischaltcodes bleiben gültig.
 
+Ein zeitlich begrenzter Testlink öffnet alle Wortpakete für die Testrunde. Er gilt für die Dauer der Einladung und erfordert Internet. Der öffentliche Spiellink bleibt auch unabhängig davon kostenlos spielbar.
+
 Quellen und Inhaltsstruktur: [docs/world-content.md](docs/world-content.md).
 
 ## Eigene Inhalte und Speicherung

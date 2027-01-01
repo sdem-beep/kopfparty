@@ -188,7 +188,7 @@ cultures|Lavash;Brot;Dünn;Ofen|Lavaş;Ekmek;İnce;Fırın|Lavash;Bread;Thin;Ove
     return {seconds: Number(settings.seconds) === 0 ? 0 : Math.round(clamp(settings.seconds,15,300,60)), rounds: Math.round(clamp(settings.rounds,1,5,1)), blitzSeconds: Math.round(clamp(settings.blitzSeconds,5,15,5)), teamMode: Boolean(settings.teamMode)};
   }
   function save() {
-    if(!state)return;
+    if(!state||window.KopfEdition?.isPreviewSession())return;
     try {if(state.phase==='final')localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify(state));} catch {}
     window.KopfSession?.checkpoint?.();
   }
@@ -207,7 +207,7 @@ cultures|Lavash;Brot;Dünn;Ofen|Lavaş;Ekmek;İnce;Fırın|Lavash;Bread;Thin;Ove
   }
   function stop(clearSaved = false) {
     haltClock();cleanupCanvas();state=null;
-    if(clearSaved)try{localStorage.removeItem(SAVE_KEY);}catch{}
+    if(clearSaved&&!window.KopfEdition?.isPreviewSession())try{localStorage.removeItem(SAVE_KEY);}catch{}
   }
   function start(type, names, cards, settings = {}) {
     if(!TYPES.includes(type))return false;
@@ -437,7 +437,7 @@ cultures|Lavash;Brot;Dünn;Ofen|Lavaş;Ekmek;İnce;Fırın|Lavash;Bread;Thin;Ove
       if(typeof close==='function')close();save();render();return true;
     }catch{stop();return false;}
   }
-  function getSaved() {try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch{return null;}}
+  function getSaved() {if(window.KopfEdition?.isPreviewSession())return null;try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch{return null;}}
   function resumeSaved() {return restore(getSaved());}
   document.addEventListener('click',event=>{
     const target=event.target.closest('button[data-kpm]');if(!target||target.disabled)return;event.preventDefault();const action=target.dataset.kpm;

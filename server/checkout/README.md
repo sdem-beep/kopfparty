@@ -45,6 +45,12 @@ Auf demselben Browser erfolgt die Wiederherstellung mit dem im Gerät gespeicher
 
 Bei bestätigter Zahlung lädt der Worker `assets/pro-access.json` sowie `assets/pro-{lang}.bin` derselben App. Er öffnet den veröffentlichten Katalog mit dem hinterlegten AES-GCM-Katalogschlüssel und übermittelt ausschließlich die Spielinhalte. Der Server verwendet die Katalogdateien und die zugehörigen Initialisierungsvektoren aus dem Release. Die API unterstützt weitere zweibuchstabige Sprachen, sobald ein passender Katalog und Manifest-Eintrag veröffentlicht sind. Bestehende Kaufbelege gelten auch für sie. Bei einer Schlüsselrotation müssen der neue Schlüssel und die zugehörigen Kataloge als abgestimmtes Release bereitgestellt werden.
 
+## Befristete Testeinladungen
+
+Für einen befristeten Gerätetest können `PREVIEW_INVITE_DIGEST` und `PREVIEW_UNTIL` im Kaufdienst gesetzt werden. Der erste Wert ist der SHA-256-Hash des zufälligen Einladungsschlüssels, der zweite ein UTC-Zeitpunkt im ISO-Format. Ohne gültige Konfiguration sind die Testrouten gesperrt. Zum vorzeitigen Widerruf den Hash im Hosting entfernen oder ersetzen und die Änderung bereitstellen. Bereits ausgegebene Käufe sind davon unabhängig.
+
+Die App schickt den Einladungsschlüssel ausschließlich im Authorization-Header an die Testroute. Sie öffnet die Testkataloge für diese Einladung im Arbeitsspeicher. Der reguläre Spiellink und das Kaufverhalten bleiben getrennt. Für jede eingeladene Gruppe gilt derselbe Ablauf wie für ihren Link.
+
 ## Lokale Prüfung
 
 Node.js 24 genügt. Die Tests verwenden SQLite im Arbeitsspeicher, eine simulierte Stripe-API, lokal signierte Testereignisse und einen synthetischen Testkatalog. Sie erzeugen weder Konten noch Zahlungen und benötigen keine Zugangsdaten.

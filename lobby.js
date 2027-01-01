@@ -220,7 +220,7 @@
         ${button('help',T('Spielregeln','Oyun kuralları','Rules'),'kp-menu-action','help')}
         ${button('share',T('Teilen','Paylaş','Share'),'kp-menu-action','share')}
         <button class="kp-menu-action" role="switch" aria-checked="${cfg.sound}" data-a="sound">${ic('sound')}${T('Spieltöne','Oyun sesleri','Game sounds')}<span class="kp-menu-switch" aria-hidden="true"></span></button>
-        ${button('edition',KopfEdition.isPro()?'Kopfparty Pro':T('Free · Pro ansehen','Free · Pro’yu gör','Free · View Pro'),'kp-menu-action','trophy')}
+        ${button('edition',KopfEdition.isPro()?KopfEdition.title():KopfEdition.isPreviewSession()?KopfEdition.previewTitle():T('Free · Pro ansehen','Free · Pro’yu gör','Free · View Pro'),'kp-menu-action','trophy')}
         ${button('appInfo',T('App & Speicherung','Uygulama ve kayıt','App & storage'),'kp-menu-action','phone')}
         <small id="kp-offline-state"></small>
       </div></details>`;
@@ -254,6 +254,7 @@
       <main class="wrap home kp-home kp-simple-home">
         <h1 class="sr">Kopfparty</h1>
         <div id="kp-resume"></div>
+        ${KopfEdition.previewInfo()}
         ${gameCard(gamesOpen)}
         <section class="kp-round-options" aria-label="${T('Eure Runde','Grubunuz','Your group')}">
           ${gameType==='casting'?'':topicChooser(topicsOpen)}
@@ -261,6 +262,10 @@
         </section>
         <div class="kp-launch-action">${button('new',T('Spiel starten','Oyuna başla','Start game'),'btn full','play')}</div>
       </main>`,'home',false,scroll);
+    if(KopfEdition.previewLoading()){
+      const launch=$('.kp-launch-action [data-a="new"]');
+      if(launch){launch.disabled=true;launch.setAttribute('aria-busy','true');}
+    }
     window.KopfSession?.renderResume();
     window.KopfApp?.refreshStatus();
   };
@@ -374,6 +379,7 @@
     persist();if(render){setup();modal.querySelector(teams?'[data-a=groupTeams]':'[data-a=groupPeople]')?.focus({preventScroll:true});}
   }
   function start(){
+    if(KopfEdition.previewLoading())return toast(KopfEdition.previewMessage());
     if(gameType!=='casting'&&!pool().length)return setup();
     persist();window.KopfSession?.clear();window.KopfPartyModes?.stop();
     if(gameType==='impostor')startImpostor(cfg.names.slice(0,cfg.players),pool());

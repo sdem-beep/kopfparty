@@ -6,8 +6,97 @@ window.KopfEdition = (() => {
   let licensedPack = null;
   let full = null;
   let busy = false;
-  const catalog = language => (full || window.KopfFreeWords)[language];
-  const isPro = () => Boolean(full);
+  const testFragment = /^#test=([a-f0-9]{64})$/;
+  const testLink = location.hash.startsWith('#test=');
+  const testToken = testFragment.exec(location.hash)?.[1];
+  const previewEnd = Date.parse('2027-01-07T23:00:00Z');
+  let previewPack = null;
+  let previewState = testToken ? 'loading' : testLink ? 'ended' : 'none';
+  let previewRequest = null;
+  const isPreviewSession = () => testLink && !full;
+  const previewLoading = () => !full && previewState === 'loading';
+  const previewTitle = () => T('Testzugang','Deneme erişimi','Test access','Acceso de prueba','Accès d’essai');
+  function previewMessage(){
+    switch(previewState){
+      case 'loading': return T('Testzugang: Alle Wortpakete werden geladen …','Deneme erişimi: tüm kelime paketleri yükleniyor…','Test access: loading all word packs…','Acceso de prueba: cargando todos los paquetes…','Accès d’essai : chargement de tous les packs…');
+      case 'active': return T('Testzugang aktiv · Alle Wortpakete sind bis einschließlich 7. Januar frei.','Deneme erişimi etkin · Tüm kelime paketleri 7 Ocak dâhil açık.','Test access active · All word packs are unlocked through 7 January.','Acceso de prueba activo · Todos los paquetes están desbloqueados hasta el 7 de enero inclusive.','Accès d’essai actif · Tous les packs sont débloqués jusqu’au 7 janvier inclus.');
+      case 'ended': return T('Dieser Testlink ist ungültig oder abgelaufen. Du kannst mit Free spielen.','Bu deneme bağlantısı geçersiz veya süresi dolmuş. Free ile oynayabilirsin.','This test link is invalid or has expired. You can play with Free.','Este enlace de prueba no es válido o ha caducado. Puedes jugar con Free.','Ce lien d’essai est invalide ou a expiré. Vous pouvez jouer avec Free.');
+      case 'unavailable': return T('Die Testpakete konnten nicht geladen werden. Prüfe deine Internetverbindung.','Deneme paketleri yüklenemedi. İnternet bağlantını kontrol et.','The test packs could not load. Check your internet connection.','No se han podido cargar los paquetes de prueba. Comprueba tu conexión.','Impossible de charger les packs d’essai. Vérifiez votre connexion.');
+      default: return '';
+    }
+  }
+  function previewInfo(){
+    if(!isPreviewSession() || full)return '';
+    const retry=previewState==='unavailable'
+      ? button('retryTest',T('Erneut versuchen','Tekrar dene','Try again','Reintentar','Réessayer'),'ghost')
+      : '';
+    return `<div data-kp-preview-info role="status"><p class="kp-topic-note">${previewMessage()}</p>${retry}</div>`;
+  }
+  function expirePreview(){
+    if(!testToken || previewState==='ended' || Date.now()<previewEnd)return;
+    const hadPreview=Boolean(previewPack);
+    previewPack=null;
+    previewState='ended';
+    if(full)return;
+    if(hadPreview){location.reload();return;}
+    refresh();
+  }
+  function watchPreviewEnd(){
+    if(!testToken)return;
+    const delay=previewEnd-Date.now();
+    if(delay<=0){expirePreview();return;}
+    setTimeout(watchPreviewEnd,Math.min(delay,2147483647));
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)expirePreview();});
+  async function loadPreview(){
+    if(!testToken || previewPack || full)return;
+    if(Date.now()>=previewEnd){expirePreview();return;}
+    if(previewRequest)return previewRequest;
+    previewState='loading';
+    const updatePreviewUI=()=>{
+      refresh();
+      if(modal.open && modal.querySelector('[data-kp-edition-dialog]'))showEdition();
+    };
+    updatePreviewUI();
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),30000);
+    previewRequest=(async()=>{
+      try{
+        const sets=await Promise.all(languages.map(async language=>{
+          const response=await fetch('https://kopfparty-pro-kauf.slimbaton1.chatgpt.site/v1/preview/catalog/'+language,{
+            headers:{Accept:'application/json',Authorization:'Bearer '+testToken},credentials:'omit',
+            cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal
+          });
+          if(!response.ok)throw Error([401,403,404,410].includes(response.status)?'ended':'unavailable');
+          const pack=await response.json();
+          for(const kind of ['topics','traps']){
+            if(!pack?.[kind] || !Object.keys(window.KopfFreeWords[language][kind]).every(id=>
+              Array.isArray(pack[kind][id]) && pack[kind][id].length>=134))
+              throw Error('unavailable');
+          }
+          return [language,pack];
+        }));
+        if(Date.now()>=previewEnd)throw Error('ended');
+        previewPack=Object.fromEntries(sets);
+        previewState='active';
+      }catch(error){
+        controller.abort();
+        previewState=error.message==='ended'?'ended':'unavailable';
+      }finally{
+        clearTimeout(timeout);
+        previewRequest=null;
+        updatePreviewUI();
+      }
+    })();
+    return previewRequest;
+  }
+  window.addEventListener('hashchange',()=>{
+    if(location.hash.startsWith('#test=')!==testLink || testFragment.exec(location.hash)?.[1]!==testToken)location.reload();
+  });
+  window.addEventListener('pageshow',event=>{if(event.persisted && testToken)location.reload();});
+
+  const catalog = language => (full || previewPack || window.KopfFreeWords)[language];
+  const isPro = () => Boolean(full || previewPack);
   const words = (id,language) => catalog(language).topics[id].slice();
   const traps = language => catalog(language).traps;
   const from64 = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
@@ -44,7 +133,7 @@ window.KopfEdition = (() => {
     return hex;
   }
 
-  const title = () => isPro() ? 'Kopfparty Pro' : 'Kopfparty Free';
+  const title = () => full ? 'Kopfparty Pro' : previewPack ? previewTitle() : 'Kopfparty Free';
   function refresh(){
     languageData();
     if(page === 'home') home(false);
@@ -63,6 +152,10 @@ window.KopfEdition = (() => {
     }
   }
   function showEdition(){
+    if(isPreviewSession() && !full){
+      const description=T('Der Testlink öffnet alle Wortpakete für diese Spielsitzung. Für ein neues Spiel nach dem Schließen öffnest du den Link erneut.','Deneme bağlantısı tüm kelime paketlerini bu oturum için açar. Oyunu kapattıktan sonra yeniden başlamak için bağlantıyı tekrar aç.','The test link opens every word pack for this session. Open the link again after closing the game to start a new session.','El enlace de prueba abre todos los paquetes durante esta sesión. Después de cerrar el juego, vuelve a abrir el enlace para empezar otra sesión.','Le lien d’essai donne accès à tous les packs pour cette session. Après avoir fermé le jeu, rouvrez le lien pour démarrer une autre session.');
+      return dialog(previewTitle(),`<div class="kp-plans" data-kp-edition-dialog><section><h3>${previewTitle()}</h3>${previewInfo()}${previewState==='active'?`<p>${description}</p>`:''}</section></div>`);
+    }
     const free=T('Alle 8 Spiele und 30 Begriffe je offiziellem Paket. Eigene Begriffe und Themen kannst du zusätzlich anlegen.',
       '8 oyunun tamamı ve her resmî pakette 30 kelime. Kendi kelimelerini ve konularını da ekleyebilirsin.',
       'All 8 games and 30 words per official pack. You can also add your own words and topics.',
@@ -132,9 +225,10 @@ window.KopfEdition = (() => {
     });
   }
   async function restore(){
+    if(testToken){watchPreviewEnd();void loadPreview();}
     purchase()?.initialize(pack=>{full=pack;refresh();},()=>{full=licensedPack;refresh();},state=>{
       const output=modal.querySelector('[data-kp-purchase-message]');
-      if((state==='paid'&&output)||(state==='revoked'&&modal.open&&!output&&modal.querySelector('[data-kp-edition-dialog]')))showEdition();
+      if((state==='paid'&&(output || (modal.open && modal.querySelector('[data-kp-preview-info]'))))||(state==='revoked'&&modal.open&&!output&&modal.querySelector('[data-kp-edition-dialog]')))showEdition();
       else if(output){output.textContent=purchaseMessage(state);const buy=modal.querySelector('[data-kp-buy]');if(buy&&['pending','revoked'].includes(state))buy.hidden=true;}
       if(state==='different-browser'||(state==='checking'&&!modal.open))toast(purchaseMessage(state));
     }).catch(()=>{});
@@ -146,6 +240,7 @@ window.KopfEdition = (() => {
   }
   document.addEventListener('click',event=>{
     if(event.target.closest('[data-a="edition"]')) showEdition();
+    if(event.target.closest('[data-a="retryTest"]'))void loadPreview();
   });
-  return {isPro,words,traps,title,restore};
+  return {isPro,words,traps,title,restore,isPreviewSession,previewLoading,previewTitle,previewInfo,previewMessage};
 })();

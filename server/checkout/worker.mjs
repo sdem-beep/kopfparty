@@ -191,6 +191,16 @@ export function createWorker({send=fetch,clock=seconds}={}) {
       cors=origin;
       const path=new URL(request.url).pathname,method=request.method;
       if(method==='OPTIONS')response=new Response(null,{status:204,headers:{'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600'}});
+      else if (method === 'GET' && /^\/v1\/preview\/catalog\/(de|tr|en|es|fr)$/.test(path)) {
+        const supplied = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get('authorization') || '');
+        const expires = Date.parse(env.PREVIEW_UNTIL || '');
+        if (!Number.isFinite(expires) || clock() * 1000 >= expires ||
+            !OWNER.test(env.PREVIEW_INVITE_DIGEST || '') || !supplied ||
+            await digest(supplied[1]) !== env.PREVIEW_INVITE_DIGEST) {
+          throw new HttpError(403, 'preview_unavailable');
+        }
+        response = await catalogue(path.slice(-2), env, send);
+      }
       else if(path==='/v1/status' && method==='GET') {
         let available=configured(env);
         if(available){try{await env.DB.prepare('SELECT owner_hash FROM checkout_orders LIMIT 1').first();await env.DB.prepare('SELECT bucket FROM checkout_limits LIMIT 1').first();available=await merchantReady(env,stripeClient(env,send),clock());}catch{available=false;}}
