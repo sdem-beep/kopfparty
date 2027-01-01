@@ -10,9 +10,13 @@ Acht Partyspiele an einem gemeinsamen Handy – mit eigenen Charakteren, persön
 
 ## Spielen
 
-1. Spiel wählen: **Wer bin ich?**, **Impostor**, **Wörterfallen**, **Zeichnen & Raten**, **Blitzkette**, **Monster-Casting**, **Wer bietet mehr?** oder **Koffer-Chaos**.
-2. Themen auswählen oder nach einem Land, Anime oder anderen Thema suchen. Mehrere Kategorien lassen sich kombinieren.
-3. Zwei bis zwölf Personen oder Teams einstellen, Namen und Charaktere wählen, starten. Zeit, Runden und Steuerung stehen unter „Weitere Einstellungen“.
+„Spiel starten“ beginnt sofort mit dem angezeigten Spiel, den gewählten Themen und der aktuellen Gruppe. Vor dem Start könnt ihr Folgendes ändern.
+
+- In der Spielauswahl stehen alle acht Spiele mit einer kurzen Erklärung.
+- Über die Themenauswahl könnt ihr mehrere Pakete kombinieren, eigene Begriffe ergänzen und Wörter ausschließen.
+- In der Gruppe passt ihr die Personenzahl an. Namen, Figuren und Profile lassen sich gemeinsam aufklappen. Zeit, Runden und Spielregeln stehen unter „Spielregeln & Einstellungen“.
+
+Bei **Wer bin ich?** zeigt das Display anfangs aufrecht zur Gruppe. Nach vorn zum Boden kippen zählt als richtig. Nach hinten zur Decke kippen zählt als falsch. Zwischen zwei Antworten das Handy wieder aufrichten. Die beiden Bildschirmtasten werten Antworten genauso.
 
 Für Impostor spielen Einzelpersonen; bei zwei Personen startet das bestehende Wortduell. Monster-Casting wird ebenfalls mit Einzelpersonen gespielt. Zu zweit löst ihr die Mission gemeinsam. Für die anderen Spiele können Einträge auch Teams sein. Die Gruppe bewertet die Antworten gemeinsam.
 

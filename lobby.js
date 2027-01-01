@@ -83,13 +83,18 @@
       </button>`).join('')}</div>`;
   };
   chooseGame=function(type){
-    if(page!=='home'||!validTypes.includes(type)||type===gameType)return;
+    if(page!=='home'||!validTypes.includes(type))return;
+    const picker=$('#kp-games');
+    if(picker)picker.open=false;
+    if(type===gameType){$('#kp-game-toggle')?.focus({preventScroll:true});return;}
+    const topics=$('#kp-choose-topics');
+    if(topics)topics.open=false;
     gameType=type;
     if(individualOnly(type)&&cfg.teamMode) setGrouping(false,false);
     if(!playerCountChosen) cfg.players=type==='impostor'?3:2;
     tab='popular';search='';region='all';limit=30;
     ensureSelection();persist();home(false);
-    document.querySelector(`[data-type="${type}"]`)?.focus({preventScroll:true});
+    $('#kp-game-toggle')?.focus({preventScroll:true});
   };
 
   function isCustom(d){return d.id==='own'||d.id.startsWith('custom-');}
@@ -147,9 +152,10 @@
       tab==='countries'?T('Wählt Kulturthemen und Länder einzeln oder kombiniert sie.','Kültür temalarını ve ülkeleri tek tek seçin veya birleştirin.','Choose individual cultures and countries, or combine them.'):
       tab==='own'?T('Eure Insider, Lieblingsfiguren und selbst erstellten Themen.','Şakalarınız, sevdiğiniz karakterler ve kendi konularınız.','Your inside jokes, favourite characters and personal topics.'):
       T('Mehrere Themen antippen und kombinieren.','Birden fazla konuya dokunup birleştirin.','Tap several topics to combine them.');
-    return `<p class="kp-topic-note">${total}</p>${cultureShelf(cultures,atHome)}
+    return `<p class="kp-topic-note">${total}</p>${atHome?'':cultureShelf(cultures)}
       ${tab==='countries'&&regular.length?`<h3 class="kp-catalog-heading">${countryTitle()}</h3>`:''}
       ${regular.length?`<div class="grid kp-topic-grid">${regular.map(tile).join('')}</div>`:''}
+      ${atHome?cultureShelf(cultures,true):''}
       ${!list.length?`<div class="kp-empty">${T('Kein passendes Thema gefunden.','Uygun konu bulunamadı.','No matching topics found.')}
         ${tab==='own'?button('createTopic',T('Eigenes Thema erstellen','Konu oluştur','Create a topic'),'btn secondary','plus'):''}</div>`:''}
       ${list.length>limit?`<div class="kp-more">${button('topicMore',T('Weitere '+(list.length-limit)+' anzeigen',(list.length-limit)+' konu daha göster','Show '+(list.length-limit)+' more', 'Mostrar '+(list.length-limit)+' más', 'Afficher '+(list.length-limit)+' de plus'),'ghost','plus')}</div>`:''}`;
@@ -174,31 +180,24 @@
     const presets=$('#kp-presets');if(presets)presets.innerHTML=presetsBar();
     syncDock();
   }
-  home=function(scroll=true){
-    window.KopfPartyModes?.stop();
-    Object.values(extraGames()).forEach(module=>module?.stop());
-    document.title='Kopfparty · '+typeNames()[gameType];
-    ensureSelection();
-    const title=typeNames()[gameType];
+  function topicSummary(){
+    const choices=allSelectable().filter(deck=>selected.has(deck.id));
+    if(!choices.length)return T('Keine Auswahl','Seçim yok','None selected','Sin selección','Aucune sélection');
+    if(gameType==='wordtrap'&&choices.length===allSelectable().length)return T('Alle Pakete','Tüm paketler','All packs','Todos los paquetes','Tous les packs');
+    const names=choices.slice(0,2).map(deck=>deck.title);
+    return names.join(', ')+(choices.length>2?' +'+(choices.length-2):'');
+  }
+  function topicChooser(isOpen){
     const regionOptions=regionLabels();
-    show(`<header class="top kp-top"><a class="brand" href="${esc(location.pathname)}" aria-label="Kopfparty"><img src="assets/logo.webp" alt="">Kopfparty</a>
-      <nav class="tools" aria-label="${T('Spielmenü','Oyun menüsü','Game menu')}">${langSwitch()}${soundBtn()}${round('share','share',T('Teilen','Paylaş','Share'))}${round('help','help',T('Spielregeln','Oyun kuralları','Rules'))}</nav></header>
-      <main class="wrap home kp-home">
-        <section class="kp-intro"><img src="assets/pink.webp" alt=""><div><p class="kp-kicker">${T('Ein Handy. Alle spielen mit.','Tek telefon. Herkes katılır.','One phone. Everyone plays.')}</p>
-          <h1>${T('Deine Runde.','Senin grubun.','Your people.')}<br><em>${T('Deine Party.','Senin partin.','Your party.')}</em></h1>
-          <p>2–12 ${T('Personen','kişi','players')} · ${T('Eigene Charaktere','Kendi karakterlerin','Custom characters')}</p></div><img src="assets/mint.webp" alt=""></section>
-        <nav class="kp-steps" aria-label="${T('So startet ihr','Başlangıç adımları','Get started')}">
-          <button data-a="scrollGames"><b>1</b>${T('Spiel','Oyun','Game')}</button>
-          <button data-a="scrollTopics"><b>2</b>${gameType==='casting'?T('Mission','Görev','Mission'):T('Themen','Konular','Topics')}</button>
-          <button data-a="setup"><b>3</b>${T('Eure Runde','Grubunuz','Your group')}</button>
-        </nav>
-        <div id="kp-resume"></div>
-        <section id="kp-games"><div class="kp-section-head"><div><span class="kp-kicker">${T('SCHRITT 1','ADIM 1','STEP 1')}</span><h2>${T('Worauf habt ihr Lust?','Ne oynamak istersiniz?','What shall we play?')}</h2></div><button class="kp-small-btn kp-edition-button" data-a="edition">${KopfEdition.isPro()?'Kopfparty Pro':T('Free · Pro ansehen','Free · Pro’yu gör','Free · View Pro')}</button></div>${gameSwitch()}</section>
-        <section class="kp-topics-section" id="kp-choose-topics">
-          ${gameType==='casting'?`<div class="kp-section-head"><div><span class="kp-kicker">${T('SCHRITT 2','ADIM 2','STEP 2')}</span><h2>${T('Eure Casting-Mission','Seçme göreviniz','Your casting mission')}</h2></div></div>
-          <p class="kp-topic-note">${T('Wer bringt die Geburtstagstorte heil durch den Drachenhort? Für jede Mission tretet ihr mit eurem Monster an. Wer einen anderen Avatar hat, bekommt ein Monster zugelost. Zu zweit löst ihr die Mission gemeinsam.', 'Doğum günü pastasını ejderhanın ininden kim sapasağlam geçirir? Her görevde kendi canavarınızla sahneye çıkarsınız. Başka bir avatar seçtiyseniz size bir canavar verilir. İki kişiyseniz görevi birlikte çözersiniz.', 'Who can get a birthday cake through a dragon’s lair in one piece? Pitch your own monster for each mission. If you have a different avatar, you’ll draw a monster for the role. With two players, you take on the mission together.')}</p>`:`
-          <div class="kp-section-head"><div><span class="kp-kicker">${T('SCHRITT 2','ADIM 2','STEP 2')}</span><h2>${T('Eure Themenwelt','Konu dünyanız','Your world of topics')}</h2></div>
-            <button class="ghost" data-a="libraryTools">${ic('settings')}${T('Meine Pakete','Paketlerim','My packs')}</button></div>
+    return `<details id="kp-choose-topics" name="kp-home-choice" class="kp-topic-chooser" ${isOpen?'open':''}>
+      <summary id="kp-topic-toggle" class="kp-round-row">
+        <span class="kp-row-emblem kp-topic-emblem" aria-hidden="true"><img src="assets/mix.webp" alt=""></span>
+        <span class="kp-row-caption"><small>${T('Themen','Konular','Topics')}</small><strong id="kp-topic-value">${esc(topicSummary())}</strong></span>
+        ${ic('down','kp-row-chevron')}
+      </summary>
+      <div class="kp-topic-panel">
+        <div class="kp-section-head"><h2>${T('Themen wählen','Konu seç','Choose topics')}</h2>
+          <button class="ghost" data-a="libraryTools">${ic('settings')}${T('Meine Pakete','Paketlerim','My packs')}</button></div>
           ${gameType==='wordtrap'?`<p class="kp-topic-note">${T('Wörterfallen nutzt eigene vorbereitete Karten. Einzelne Wörter kannst du im Editor ausblenden.','Yasak Kelimeler hazır kartlar kullanır. Düzenleyicide kelimeleri gizleyebilirsin.','Word traps uses prepared cards. You can hide individual words in the editor.')}</p>`:
             `<div class="kp-topic-tabs" role="group" aria-label="${T('Themenbereiche','Konu alanları','Topic groups')}">${[
               ['popular',T('Beliebt','Popüler','Popular')],['countries',T('Länder & Kulturen','Ülkeler ve Kültürler','Countries & cultures')],
@@ -210,19 +209,72 @@
           <div id="kp-topics">${topicBody()}</div>
           <div class="kp-topic-actions">${button('saveMix',T('Mischung speichern','Seçimi kaydet','Save mix'),'ghost','check')}
             ${button('manage',T('Wörter & Ausschlüsse','Kelimeler ve filtreler','Words & exclusions'),'ghost','pencil')}
-            ${gameType==='wordtrap'?'':button('createTopic',T('Eigenes Thema','Kendi konum','Custom topic'),'ghost','plus')}</div>`}
+            ${gameType==='wordtrap'?'':button('createTopic',T('Eigenes Thema','Kendi konum','Custom topic'),'ghost','plus')}</div>
+      </div>
+    </details>`;
+  }
+  function gameMenu(){
+    const menu=T('Spielmenü','Oyun menüsü','Game menu');
+    return `<details class="kp-header-menu"><summary id="kp-menu-toggle" aria-label="${esc(menu)}" title="${esc(menu)}"><span aria-hidden="true">•••</span></summary>
+      <div class="kp-menu-panel">
+        ${button('help',T('Spielregeln','Oyun kuralları','Rules'),'kp-menu-action','help')}
+        ${button('share',T('Teilen','Paylaş','Share'),'kp-menu-action','share')}
+        <button class="kp-menu-action" role="switch" aria-checked="${cfg.sound}" data-a="sound">${ic('sound')}${T('Spieltöne','Oyun sesleri','Game sounds')}<span class="kp-menu-switch" aria-hidden="true"></span></button>
+        ${button('edition',KopfEdition.isPro()?'Kopfparty Pro':T('Free · Pro ansehen','Free · Pro’yu gör','Free · View Pro'),'kp-menu-action','trophy')}
+        ${button('appInfo',T('App & Speicherung','Uygulama ve kayıt','App & storage'),'kp-menu-action','phone')}
+        <small id="kp-offline-state"></small>
+      </div></details>`;
+  }
+  const gameArt={classic:'mint',impostor:'mime',bidding:'pink',wordtrap:'pink',draw:'pink',koffer:'pink',blitz:'spark'};
+  function gameCard(isOpen){
+    const title=typeNames()[gameType];
+    const change=T('Spiel wechseln','Oyun değiştir','Change game','Cambiar juego','Changer de jeu');
+    const art=gameType==='casting'
+      ? '<span class="kp-hero-monster"></span>'
+      : `<img src="assets/${gameArt[gameType]}.webp" alt="">`;
+    return `<details id="kp-games" name="kp-home-choice" class="kp-game-choice" ${isOpen?'open':''}>
+      <summary id="kp-game-toggle" class="kp-current-game" data-game="${gameType}" aria-label="${esc(change+' · '+title)}">
+        <span class="kp-game-copy"><span class="kp-game-label">${T('Euer Spiel','Oyununuz','Your game','Vuestro juego','Votre jeu')}</span>
+          <strong class="kp-game-title">${title}</strong><span class="kp-game-description">${typeDescriptions()[gameType]}</span>
+          <span class="kp-change-game">${change} ${ic('down')}</span></span>
+        <span class="kp-game-art" aria-hidden="true">${art}</span>
+      </summary>
+      ${gameSwitch()}
+    </details>`;
+  }
+  home=function(scroll=true){
+    window.KopfPartyModes?.stop();
+    Object.values(extraGames()).forEach(module=>module?.stop());
+    document.title='Kopfparty · '+typeNames()[gameType];
+    ensureSelection();
+    const gamesOpen=$('#kp-games')?.open===true;
+    const topicsOpen=$('#kp-choose-topics')?.open??openCultures;
+    show(`<header class="top kp-top kp-simple-header"><a class="brand" href="${esc(location.pathname)}" aria-label="Kopfparty"><img src="assets/logo.webp" alt="">Kopfparty</a>
+      <nav class="tools" aria-label="${T('Spielmenü','Oyun menüsü','Game menu')}">${langSwitch()}${gameMenu()}</nav></header>
+      <main class="wrap home kp-home kp-simple-home">
+        <h1 class="sr">Kopfparty</h1>
+        <div id="kp-resume"></div>
+        ${gameCard(gamesOpen)}
+        <section class="kp-round-options" aria-label="${T('Eure Runde','Grubunuz','Your group')}">
+          ${gameType==='casting'?'':topicChooser(topicsOpen)}
+          <button type="button" class="kp-round-row kp-group-row config" data-a="setup">${dockSettings()}</button>
         </section>
-        <div class="kp-footnote"><span id="kp-offline-state">${T('Ohne Konto · Spielt am selben Handy','Hesap gerekmez · Aynı telefonda oynayın','No account · Play on the same phone')}</span>
-          <button class="kp-small-btn" data-a="appInfo">${T('App & Speicherung','Uygulama ve kayıt','App & storage')}</button></div>
-      </main><footer class="dock"><div class="wrap dock-in"><button class="config" data-a="setup" aria-label="${T('Personen und Einstellungen','Kişiler ve ayarlar','Players and settings')}">${dockSettings()}</button>
-        ${button('setup',T('Weiter zur Runde','Gruba devam','Set up group'),'btn','play')}</div></footer>`,'home',false,scroll);
+        <div class="kp-launch-action">${button('new',T('Spiel starten','Oyuna başla','Start game'),'btn full','play')}</div>
+      </main>`,'home',false,scroll);
     window.KopfSession?.renderResume();
     window.KopfApp?.refreshStatus();
   };
   dockSettings=function(){
-    return `<span>${ic('users')}${cfg.players} ${groups()} ${ic('down','mini')}</span><span>${typeIcons[gameType]} ${typeNames()[gameType]}</span>${ic('settings','cog')}`;
+    return `<span class="kp-row-emblem kp-group-emblem" aria-hidden="true">${ic('users')}</span>
+      <span class="kp-row-caption"><small>${T('Eure Gruppe','Grubunuz','Your group','Vuestro grupo','Votre groupe')}</small><strong>${cfg.players} ${groups()}</strong></span>
+      ${ic('down','kp-row-chevron')}`;
   };
-  syncDock=function(){const el=$('.config');if(page==='home'&&el)el.innerHTML=dockSettings();};
+  syncDock=function(){
+    if(page!=='home')return;
+    const group=$('.kp-group-row');if(group)group.innerHTML=dockSettings();
+    const topic=$('#kp-topic-value');if(topic)topic.textContent=topicSummary();
+  };
+  modal.addEventListener('close',syncDock);
   pick=function(id){
     if(!allSelectable().some(d=>d.id===id))return;
     if(id==='own'&&!savedOwnWords().length)return editOwn();
@@ -268,22 +320,27 @@
   setup=function(){
     toast('');persist();ensureSelection();
     const cards=pool();
-    if(gameType!=='casting'&&!cards.length)return dialog(T('Noch keine Begriffe','Henüz kelime yok','No words selected'),`<p>${T('Wähle ein Thema oder aktiviere ausgeblendete Wörter.','Bir konu seç veya gizli kelimeleri etkinleştir.','Choose a topic or enable hidden words.')}</p>`,button('close',T('Themen wählen','Konu seç','Choose topics'),'btn full'));
-    const timing=gameType==='impostor'?`<p class="callout" id="impModeHint">${impRuleText()}</p>`:
-      `<div class="kp-defaults">${turnTiming()} · ${roundCount()}</div>`;
+    if(gameType!=='casting'&&!cards.length)return dialog(T('Noch keine Begriffe','Henüz kelime yok','No words selected'),`<p>${T('Wähle ein Thema oder aktiviere ausgeblendete Wörter.','Bir konu seç veya gizli kelimeleri etkinleştir.','Choose a topic or enable hidden words.')}</p>`,button('browseTopics',T('Themen wählen','Konu seç','Choose topics','Elegir temas','Choisir les thèmes'),'btn full'));
+    const rosterOpen=modal.open && modal.querySelector('.kp-roster-options')?.hasAttribute('open');
+    const settingsOpen=modal.open && modal.querySelector('.kp-advanced')?.hasAttribute('open');
+    const grouping=individualOnly(gameType)?'':`<div class="kp-grouping" role="group" aria-label="${T('Einzeln oder Teams','Kişiler veya takımlar','Players or teams')}"><button data-a="groupPeople" aria-pressed="${!cfg.teamMode}">${T('Personen','Kişiler','Players')}</button><button data-a="groupTeams" aria-pressed="${cfg.teamMode}">${T('Teams','Takımlar','Teams')}</button></div>`;
     const advanced=gameType==='impostor'?'':`
-      <details class="kp-advanced"><summary>${ic('settings')}${T('Weitere Einstellungen','Diğer ayarlar','More settings')}</summary>
+      <details class="kp-advanced kp-setup-option" ${settingsOpen?'open':''}><summary>${ic('settings')}${T('Spielregeln & Einstellungen','Kurallar ve ayarlar','Rules & settings','Reglas y ajustes','Règles et réglages')}</summary>
+      ${grouping}
       ${['classic','draw','wordtrap'].includes(gameType)?`<div id="secondsLabel" class="field">${T('Zeit pro Zug','Sıra başına süre','Time per turn')}</div>${options('seconds',[30,45,60,90,120,0],[30,45,60,90,120,T('Ohne','Süresiz','Off')])}`:''}
       <div id="roundsLabel" class="field">${T('Runden','Turlar','Rounds')}</div>${options('rounds',[1,2,3,4,5])}
       ${gameType==='classic'?`<div id="modeLabel" class="field">${T('Hinweise geben','İpucu verme','Give clues')}</div>${options('mode',Object.keys(modes),Object.values(modes).map(m=>m[0]))}<p id="modeHint" class="sub">${modes[cfg.mode][1]}</p>
-      ${switcher('tilt',T('Handy kippen','Telefonu eğ','Tilt phone'),T('Die Bildschirmtasten funktionieren zusätzlich.','Ekran düğmeleri de kullanılabilir.','You can also use the screen buttons.'))}`:''}
+      ${switcher('tilt',T('Handy kippen','Telefonu eğ','Tilt phone'),tiltGuide())}`:''}
       ${switcher('sound',T('Spieltöne','Oyun sesleri','Game sounds'),T('Countdown und Rückmeldungen.','Geri sayım ve bildirimler.','Countdown and feedback sounds.'))}</details>`;
-    dialog(T('Eure Runde','Grubunuz','Your group'),`<p class="kp-setup-game">${typeIcons[gameType]} ${typeNames()[gameType]}${gameType==='casting'?'':' · '+count(cards.length)}</p>
-      ${!individualOnly(gameType)?`<div class="kp-grouping" role="group" aria-label="${T('Einzeln oder Teams','Kişiler veya takımlar','Players or teams')}"><button data-a="groupPeople" aria-pressed="${!cfg.teamMode}">${T('Personen','Kişiler','Players')}</button><button data-a="groupTeams" aria-pressed="${cfg.teamMode}">${T('Teams','Takımlar','Teams')}</button></div>`:''}
-      ${groupCount()}<p class="sub center">${T('Mit „Ändern“ wählst du deine Figur. Unter „Profile“ kannst du Namen und Figur gemeinsam speichern oder wieder auswählen.','“Değiştir” ile karakterini seç. “Profiller” bölümünde adını ve karakterini birlikte kaydedebilir veya kayıtlı bir profili seçebilirsin.','Tap Edit to choose a character. Open Profiles to save the name and character together or pick a saved profile.')}</p>
-      <div class="names kp-roster">${names()}</div>
-      ${cfg.teamMode?`<p class="sub">${T('Ein Feld pro Team. Innerhalb des Teams wechselt ihr euch ab.','Her takım için bir alan. Takım içinde sırayla oynayın.','One entry per team. Take turns within your team.')}</p>`:''}
-      ${timing}${advanced}`,button('new',gameType==='impostor'?T('Rollen verteilen','Rolleri dağıt','Deal roles'):T('Los geht’s','Başlayalım','Let’s play'),'btn full','play'));
+    const gameSummary=gameType==='impostor'?impRuleText():turnTiming()+' · '+roundCount();
+    dialog(T('Eure Runde','Grubunuz','Your group'),`<div class="kp-setup-sheet">
+      <p class="kp-setup-game"><span aria-hidden="true">${typeIcons[gameType]}</span> ${typeNames()[gameType]}</p>
+      ${groupCount()}
+      <p class="kp-setup-timing ${gameType==='impostor'?'':'kp-defaults'}" ${gameType==='impostor'?'id="impModeHint"':''}>${gameSummary}</p>
+      <details class="kp-roster-options kp-setup-option" ${rosterOpen?'open':''}><summary>${ic('users')}${T('Namen, Figuren & Profile','İsimler, karakterler ve profiller','Names, characters & profiles','Nombres, personajes y perfiles','Noms, personnages et profils')}</summary>
+        <div class="names kp-roster">${names()}</div>
+        ${cfg.teamMode?`<p class="sub">${T('Ein Feld pro Team. Innerhalb des Teams wechselt ihr euch ab.','Her takım için bir alan. Takım içinde sırayla oynayın.','One entry per team. Take turns within your team.')}</p>`:''}</details>
+      ${advanced}</div>`,button('new',gameType==='impostor'?T('Rollen verteilen','Rolleri dağıt','Deal roles'):T('Spiel starten','Oyuna başla','Start game'),'btn full','play'));
   };
   updateOption=function(b){
     const k=b.dataset.key;
@@ -314,7 +371,7 @@
     cfg.nameSets[cfg.teamMode?'teams':'people']=cfg.names.slice();
     cfg.teamMode=teams;
     cfg.names=Array.from({length:12},(_,i)=>String(cfg.nameSets[teams?'teams':'people']?.[i]||'').slice(0,18));
-    persist();if(render)setup();
+    persist();if(render){setup();modal.querySelector(teams?'[data-a=groupTeams]':'[data-a=groupPeople]')?.focus({preventScroll:true});}
   }
   function start(){
     if(gameType!=='casting'&&!pool().length)return setup();
@@ -440,13 +497,23 @@
       persist();return window.KopfCharacters.open(Number(b.dataset.i),()=>setup());
     }
     if(action==='countUp'||action==='countDown'){
-      cfg.players=Math.min(12,Math.max(2,cfg.players+(action==='countUp'?1:-1)));playerCountChosen=true;persist();setup();return;
+      cfg.players=Math.min(12,Math.max(2,cfg.players+(action==='countUp'?1:-1)));playerCountChosen=true;persist();setup();
+      const next=modal.querySelector('[data-a='+action+']');
+      (next?.disabled?modal.querySelector(action==='countUp'?'[data-a=countDown]':'[data-a=countUp]'):next)?.focus({preventScroll:true});return;
     }
     if(action==='groupPeople')return setGrouping(false);
     if(action==='groupTeams')return setGrouping(true);
-    if(action==='scrollGames')return $('#kp-games').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-    if(action==='scrollTopics')return $('#kp-choose-topics').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-    if(action==='topicTab'){tab=b.dataset.tab;search='';region='all';limit=30;home(false);$('#kp-choose-topics').scrollIntoView({block:'start'});return;}
+    if(action==='browseTopics'){
+      close();
+      const topics=$('#kp-choose-topics');
+      if(topics){topics.open=true;topics.scrollIntoView({block:'start'});$('#kp-topic-toggle').focus({preventScroll:true});}
+      return;
+    }
+    if(action==='topicTab'){
+      tab=b.dataset.tab;search='';region='all';limit=30;$('#kp-choose-topics').open=true;home(false);
+      const activeTab=$(`[data-a="topicTab"][data-tab="${tab}"]`);
+      activeTab?.scrollIntoView({block:'nearest'});activeTab?.focus({preventScroll:true});return;
+    }
     if(action==='cultureMix'){
       selected.clear();
       allSelectable().filter(cultural).forEach(deck=>selected.add(deck.id));
@@ -467,6 +534,14 @@
     if(action==='nativePack'){
       try{await navigator.share({title:'Kopfparty',url:$('#kp-pack-link').value});}catch(err){if(err.name!=='AbortError')copyPack();}
     }
+  });
+  document.addEventListener('click',event=>{
+    const menu=$('.kp-header-menu');
+    if(menu?.open&&(!menu.contains(event.target)||event.target.closest('button:not([data-a="sound"])')))menu.open=false;
+  });
+  document.addEventListener('keydown',event=>{
+    const menu=$('.kp-header-menu');
+    if(event.key==='Escape'&&menu?.open){menu.open=false;$('#kp-menu-toggle')?.focus();}
   });
   window.KopfLobby={persist,start,refreshTopics,previewPack,ensureSelection,typeNames,extraGames,validTypes,individualOnly};
   if(openCultures)requestAnimationFrame(()=>document.querySelector('#kp-choose-topics')?.scrollIntoView?.({block:'start'}));

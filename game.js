@@ -1,6 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
 const paths={
+ globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
  users:'<circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.7M18 14a6 6 0 0 1 4 6"/>',
  phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/>',
  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',
@@ -152,7 +153,7 @@ function editTopic(id) {
 }
 function langSwitch(){
  const name=KopfLocale.names[lang];
- return `<label class="languages kp-language-picker"><span aria-hidden="true">🌐</span><strong aria-hidden="true">${name}</strong><span aria-hidden="true">▾</span><select data-kp-language aria-label="${esc(T('Sprache wählen','Dil seç','Choose language'))}" title="${esc(name)}">${KopfLocale.codes.map(code=>`<option value="${code}" lang="${code}" ${code===lang?'selected':''}>${KopfLocale.names[code]}</option>`).join('')}</select></label>`;
+ return `<label class="languages kp-language-picker">${ic('globe','kp-language-symbol')}<strong aria-hidden="true">${name}</strong><span aria-hidden="true">▾</span><select data-kp-language aria-label="${esc(T('Sprache wählen','Dil seç','Choose language'))}" title="${esc(name)}">${KopfLocale.codes.map(code=>`<option value="${code}" lang="${code}" ${code===lang?'selected':''}>${KopfLocale.names[code]}</option>`).join('')}</select></label>`;
 }
 document.addEventListener('change',event=>{
  if(event.target.matches('[data-kp-language]'))switchLanguage(event.target.value);
@@ -214,28 +215,25 @@ function impHelp() {
  const body = steps.map(([title, detail], i) => `<div class="step">${av(i)}<div><strong>${title}</strong><p>${detail}</p></div></div>`).join('');
  dialog(impostorTitle(), '<div class="steps">'+body+'</div>', button('close',T('Alles klar','Anladım','Got it'),'btn full','check'));
 }
+function tiltGuide(){
+ return T('Kippe das Display für „Richtig“ nach vorn zum Boden, für „Falsch“ zurück zur Decke.',
+  'Doğru cevapta ekranı öne, yere doğru eğ. Yanlış cevapta geriye, tavana doğru eğ.',
+  'Tilt the screen forward towards the floor for “Correct”, or back towards the ceiling for “Wrong”.',
+  'Inclina la pantalla hacia delante, hacia el suelo, para «Correcto», o hacia atrás, hacia el techo, para «Incorrecto».',
+  'Bascule l’écran vers l’avant, face au sol, pour « Juste », ou vers l’arrière, face au plafond, pour « Faux ».');
+}
 function help(){
- if (gameType === 'impostor') return impHelp();
- const steps=T([
- ['Wählt eure Kategorien','Kombiniert eure Lieblingsthemen. Mit dem Stift auf einer Karte ergänzt ihr Wörter. Im bunten Mix könnt ihr einzelne Wörter oder ganze Themen ausschließen.'],
- ['Gebt das Handy weiter','Ihr spielt zu zweit bis zwölft am selben Handy. Wer an der Reihe ist, startet den Countdown und hält das Display nach außen an die Stirn. Quer ist die Schrift besonders groß.'],
- ['Ratet gemeinsam','Erklärt den Begriff, spielt ihn vor oder beantwortet Ja-Nein-Fragen. Die ratende Person darf das Wort nicht sehen.'],
- ['Kippen oder tippen','Bei einem Treffer das Display kurz zum Boden kippen. Zum Überspringen zur Decke kippen. Danach wieder aufrecht halten. Alternativ tippt jemand auf „Richtig“ oder „Weiter“.'],
- ['Zählt die Treffer','Jeder Treffer gibt einen Punkt. Nach jedem Zug könnt ihr die Wertung korrigieren. In jeder Runde raten alle einmal. Die meisten Punkte gewinnen.']
- ],[
- ['Kategorileri seçin','Sevdiğiniz konuları birleştirin. Karttaki kaleme dokunarak kelime ekleyin. Karışık listeden tek tek kelimeleri veya tüm konuları çıkarabilirsiniz.'],
- ['Telefonu sırayla kullanın','Tek telefonla 2–12 kişi oynayabilirsiniz. Sırası gelen oyuncu geri sayımı başlatır ve telefonu ekranı diğerlerine bakacak şekilde alnına tutar. Yatay tutarsanız yazılar daha büyük görünür.'],
- ['İpucu verin','Kelimeyi anlatın, hareketlerle gösterin veya sorulara evet ya da hayır diye cevap verin. Tahmin eden kişi kelimeyi görmemeli.'],
- ['Telefonu eğin veya ekrana dokunun','Doğru cevapta ekranı yere, pas geçmek için tavana çevirin. Sonra telefonu tekrar dik tutun. Başka bir oyuncu da “Doğru” veya “Pas” düğmesine dokunabilir.'],
- ['Puanları sayın','Her doğru cevap bir puan. Her oyuncunun sırası bittiğinde yanlış işaretlenen kelimeleri düzeltebilirsiniz. Her turda herkes bir kez oynar. En çok puanı toplayan kazanır.']
- ],[
- ['Pick your categories','Combine your favourite topics. Tap a card’s pencil to add words. In Party mix you can leave out individual words or whole categories.'],
- ['Pass the phone','Play with 2–12 people on one phone. Start the countdown and hold the screen against your forehead facing the others. Turn the phone sideways for bigger words.'],
- ['Give clues','Describe the word, act it out or answer yes-or-no questions. Keep the screen hidden from the guesser.'],
- ['Tilt or tap','Tilt the screen towards the floor for a correct answer or towards the ceiling to pass. Bring it upright between words. Another player can also tap Correct or Pass.'],
- ['Keep score','Each correct answer earns one point. You can fix mistakes after each turn. Everyone gets one turn per round. The highest score wins.']
- ]);
- dialog(T('So geht’s','Nasıl oynanır?',"How to play"),`<div class="steps">${steps.map(([t,s],i)=>`<div class="step">${av(i)}<div><strong>${t}</strong><p>${s}</p></div></div>`).join('')}</div><p class="sub">${T('Am Computer geht es auch mit der Tastatur. Rechts zählt als Treffer, links überspringt und die Leertaste pausiert.','Bilgisayarda sağ ok doğru cevap, sol ok pas anlamına gelir. Boşluk tuşuyla oyunu duraklatabilirsiniz.',"On a computer, press the right arrow for a correct answer, the left arrow to pass and the space bar to pause.")}</p>`,button('close',T('Alles klar','Anladım',"Got it"),'btn full','check'))
+ if(gameType==='impostor')return impHelp();
+ const steps=[
+  [T('Handy an die Stirn','Telefonu alnına tut','Phone to forehead','El móvil en la frente','Le téléphone sur le front'),
+   T('Das Display zeigt zur Gruppe. Wer rät, sieht den Begriff nicht.','Ekran gruba baksın. Tahmin eden kişi kelimeyi görmesin.','Face the screen towards the group so the guesser cannot see the word.','La pantalla mira hacia el grupo para que quien adivina no vea la palabra.','Tourne l’écran vers le groupe pour que la personne qui devine ne voie pas le mot.')],
+  [T('Gemeinsam raten','Birlikte tahmin edin','Guess together','Adivinad en grupo','Devinez ensemble'),
+   T('Die Gruppe gibt Hinweise. Für jeden erratenen Begriff gibt es einen Punkt.','Grup ipucu verir. Bilinen her kelime bir puan kazandırır.','The group gives clues. Each correct guess earns one point.','El grupo da pistas. Cada acierto vale un punto.','Le groupe donne des indices. Chaque mot trouvé rapporte un point.')],
+  [T('Kippen oder tippen','Eğ veya dokun','Tilt or tap','Inclina o toca','Bascule ou appuie'),
+   tiltGuide()+' '+T('Zwischen zwei Begriffen das Handy wieder aufrichten. Die Gruppe kann auch auf die Tasten tippen.','İki kelime arasında telefonu tekrar dik tut. Grup ekrandaki düğmelere de dokunabilir.','Bring the phone upright between words. The group can also tap the buttons.','Vuelve a poner el móvil vertical entre palabras. El grupo también puede usar los botones.','Redresse le téléphone entre deux mots. Le groupe peut aussi utiliser les boutons.')]
+ ];
+ const keyboard=T('Tastatur: ↓ oder → für richtig, ↑ oder ← für falsch. Die Leertaste pausiert.','Klavyede ↓ veya → doğru, ↑ veya ← yanlış. Boşluk tuşu oyunu duraklatır.','On a keyboard, ↓ or → means correct, ↑ or ← means wrong. Space pauses the game.','En el teclado, ↓ o → indica acierto y ↑ o ← indica error. La barra espaciadora pausa el juego.','Au clavier, ↓ ou → pour juste, ↑ ou ← pour faux. La barre d’espace met le jeu en pause.');
+ dialog(T('So geht’s','Nasıl oynanır?','How to play'),`<div class="steps">${steps.map(([title,detail],i)=>`<div class="step">${av(i)}<div><strong>${title}</strong><p>${detail}</p></div></div>`).join('')}</div><p class="sub">${keyboard}</p>`,button('close',T('Alles klar','Anladım','Got it'),'btn full','check'));
 }
 const link=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'?lang='+lang;
 function share(){dialog(T('Spiel teilen','Oyunu paylaş',"Share game"),`<p>${T('Dieser Link öffnet das Spiel auf Deutsch. Jede Gruppe spielt an einem Handy. Namen, eigene Begriffe und Punkte bleiben bei euch.','Bu bağlantı oyunu Türkçe açar. Her grup tek telefonda oynar. İsimleriniz, kendi kelimeleriniz ve puanlarınız paylaşılmaz.',"This link opens the game in English. Each group plays on one phone. Your names, custom words and scores stay on your device.")}</p>${location.hostname==='sdem-beep.github.io'?`<img src="assets/spielcode-${lang}.svg" alt="${T('QR-Code zum Spiel','Oyun için QR kodu',"QR code for the game")}" style="display:block;width:180px;max-width:100%;margin:12px auto 0;border-radius:12px">`:''}<input class="linkbox" id="link" aria-label="${T('Spiellink','Oyun bağlantısı',"Game link")}" readonly value="${esc(link())}"><div class="stack">${button('copy',T('Link kopieren','Bağlantıyı kopyala',"Copy link"),'btn full '+(navigator.share?'secondary':''),'copy')}${navigator.share?button('nativeShare',T('Link teilen','Bağlantıyı paylaş',"Share link"),'btn full','share'):''}</div><p id="copyStatus" class="sub" role="status" style="margin-top:14px"></p>`)}
@@ -262,7 +260,7 @@ function setup(){toast('');let cards=pool(),cats=tiles.filter(d=>selected.has(d.
  dialog(heading, summary + groupSettings + `<div id="secondsLabel" class="field">${T('Zeit pro Person in Sekunden','Kişi başına süre (saniye)',"Seconds per player")}</div>${options('seconds',[30,45,60,90,120,0],[30,45,60,90,120,T('Ohne','Süresiz',"Off")])}
  <div id="roundsLabel" class="field">${T('Runden','Tur sayısı',"Rounds")}</div>${options('rounds',[1,2,3,4,5])}<p class="sub" style="margin-top:9px">${T('Pro Runde ist jede Person einmal dran.','Her turda herkes bir kez oynar.',"Everyone gets one turn per round.")}</p>
  <div id="modeLabel" class="field">${T('Wie gebt ihr Hinweise?','Nasıl ipucu vereceksiniz?',"How will you give clues?")}</div>${options('mode',Object.keys(modes),Object.values(modes).map(m=>m[0]))}<p id="modeHint" class="sub" style="margin-top:9px">${modes[cfg.mode][1]}</p>
- ${switcher('tilt',T('Mit Kippen spielen','Telefonu eğerek oyna',"Tilt to play"),T('Wenn dein Handy danach fragt, erlaube den Bewegungssensor. Die Tasten funktionieren immer.','Telefonun izin isterse hareket sensörüne erişim ver. Ekrandaki düğmeleri de kullanabilirsin.',"Allow motion access if your phone asks. You can always use the buttons."))}
+ ${switcher('tilt',T('Mit Kippen spielen','Telefonu eğerek oyna',"Tilt to play"),tiltGuide())}
  ${switcher('sound',T('Spieltöne','Oyun sesleri',"Game sounds"),T('Signale für Countdown, Treffer und Zeitende.','Geri sayım, doğru cevap, pas ve süre sonu için sesli uyarılar.',"Sounds for the countdown, answers and the end of each turn."))}
  ${cards.length<15?`<p class="callout">${T('Sobald alle Begriffe gespielt wurden, mischen wir neu.','Tüm kelimeler oynanınca liste yeniden karıştırılır.',"Once every word has appeared, the deck reshuffles.")}</p>`:''}`,start);
 }

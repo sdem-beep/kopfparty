@@ -1,6 +1,18 @@
 'use strict';
-let tickId,clockEnd=0,remaining=0,flashUntil=0,previousSecond=-1,lock=null,tiltPermission=null,seenSensor=false,armed=false,lastZ=null,activeCard=null,turn=[],wakeEpoch=0;
+let tickId,clockEnd=0,remaining=0,flashUntil=0,previousSecond=-1,lock=null,activeCard=null,turn=[],wakeEpoch=0;
 let shownCard=null;
+let tiltPermission=null, seenSensor=false, armed=false, neutralAngle=null;
+const tiltAvailable=()=>cfg.tilt && Boolean(window.DeviceOrientationEvent) && tiltPermission!==false;
+const uprightRange=25, returnRange=15, gestureAngle=38;
+function verdictLabel(ok){
+ return ok ? T('Richtig','Doğru','Correct','Correcto','Juste') : T('Falsch','Yanlış','Wrong','Incorrecto','Faux');
+}
+function verdictButton(ok){
+ const direction=ok
+  ? T('Vor · zum Boden','Öne · yere doğru','Forward · floor','Delante · suelo','Avant · sol')
+  : T('Zurück · zur Decke','Geri · tavana doğru','Back · ceiling','Atrás · techo','Arrière · plafond');
+ return button(ok?'hit':'pass',`<span>${verdictLabel(ok)}<small class="tilt-direction" hidden>${direction}</small></span>`,ok?'btn green':'btn red',ok?'check':'x');
+}
 const now=()=>performance.now();
 const person=()=>game.index%game.names.length;
 const roundNo=()=>Math.floor(game.index/game.names.length)+1;
@@ -24,44 +36,79 @@ function draw(){
 }
 function ready(){
  turn=[];activeCard=null;shownCard=null;remaining=cfg.seconds*1000;
- const name=nameAt(person()),tilt=cfg.tilt&&'DeviceOrientationEvent'in window&&tiltPermission!==false;
- show(`<main class="stage"><section class="panel ready"><div class="panel-top"><span class="eyebrow">${T('Runde '+roundNo()+' von '+cfg.rounds,'Tur '+roundNo()+' / '+cfg.rounds,'Round '+roundNo()+' of '+cfg.rounds, 'Ronda '+roundNo()+' de '+cfg.rounds, 'Manche '+roundNo()+' sur '+cfg.rounds)} · ${timeLabel()}</span>${round('quit','x',T('Spiel verlassen','Oyundan çık',"Leave game"),'close')}</div><div class="kp-characters-in-play">${KopfCharacters.render(person(),'kp-avatar-large')}</div><h1>${name}${T(', du bist dran!',', sıra sende!',", it’s your turn!")}</h1><p>${T('Starte den Countdown und halte das Handy quer an die Stirn. Die anderen schauen aufs Display.','Geri sayımı başlat. Telefonu yatay olarak alnına tut. Ekran diğer oyunculara baksın.',"Start the countdown and hold the phone sideways against your forehead, with the screen facing the other players.")}</p><div class="callout"><strong>${modes[cfg.mode][0]}</strong><p>${modes[cfg.mode][1]}</p></div><p class="hint">${tilt?T('Display zum Boden für „Richtig“, zur Decke für „Weiter“. Danach wieder aufrecht halten. Alternativ kann jemand tippen.','Doğru cevapta ekranı yere, pas geçmek için tavana çevir. Sonra telefonu tekrar dik tut. Başka biri ekrana da dokunabilir.',"Tilt the screen towards the floor for “Correct” or towards the ceiling to pass. Bring it upright again. Someone can also tap the buttons."):T('Die anderen tippen auf „Richtig“ oder „Weiter“.','Diğer oyuncular “Doğru” veya “Pas” düğmesine dokunsun.',"The other players tap “Correct” or “Pass”.")}</p>${button('begin',T('Ich bin bereit','Hazırım',"I’m ready"),'btn full','play')}${game.index?button('stand',T('Zwischenstand','Puan durumu',"Scoreboard"),'textbtn','trophy'):button('backSetup',T('Einstellungen ändern','Ayarları değiştir',"Change settings"),'textbtn','settings')}</section></main>`,'ready');
+ const name=nameAt(person());
+ show(`<main class="stage"><section class="panel ready"><div class="panel-top"><span class="eyebrow">${T('Runde '+roundNo()+' von '+cfg.rounds,'Tur '+roundNo()+' / '+cfg.rounds,'Round '+roundNo()+' of '+cfg.rounds, 'Ronda '+roundNo()+' de '+cfg.rounds, 'Manche '+roundNo()+' sur '+cfg.rounds)} · ${timeLabel()}</span>${round('quit','x',T('Spiel verlassen','Oyundan çık',"Leave game"),'close')}</div><div class="kp-characters-in-play">${KopfCharacters.render(person(),'kp-avatar-large')}</div><h1>${name}${T(', du bist dran!',', sıra sende!',", it’s your turn!")}</h1><p>${T('Halte das Handy mit dem Display zur Gruppe an die Stirn.','Telefonu ekranı gruba bakacak şekilde alnına tut.','Hold the phone at your forehead with the screen facing the group.','Apoya el móvil en la frente con la pantalla hacia el grupo.','Pose le téléphone sur ton front, écran tourné vers le groupe.')}</p><div class="callout"><strong>${modes[cfg.mode][0]}</strong><p>${modes[cfg.mode][1]}</p></div><p class="hint">${tiltAvailable()?tiltGuide():T('Die Gruppe tippt auf „Richtig“ oder „Falsch“.','Grup “Doğru” veya “Yanlış” düğmesine dokunur.','The group taps “Correct” or “Wrong”.','El grupo toca «Correcto» o «Incorrecto».','Le groupe appuie sur « Juste » ou « Faux ».')}</p>${button('begin',T('Ich bin bereit','Hazırım',"I’m ready"),'btn full','play')}${game.index?button('stand',T('Zwischenstand','Puan durumu',"Scoreboard"),'textbtn','trophy'):button('backSetup',T('Einstellungen ändern','Ayarları değiştir',"Change settings"),'textbtn','settings')}</section></main>`,'ready');
 }
 async function wake(){const id=++wakeEpoch;try{const next=await navigator.wakeLock.request('screen');if(id!==wakeEpoch){await next.release();return}lock=next}catch{}}
 function sleep(){wakeEpoch++;if(lock)lock.release().catch(()=>{});lock=null}
 async function begin(){
- if(page!=='ready')return;unlockAudio();page='permission';
- const b=$('[data-a=begin]');b.disabled=true;b.textContent=T('Gleich geht’s los …','Başlıyoruz…',"Get ready…");
- if(cfg.tilt&&window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'&&tiltPermission===null){
-  try{tiltPermission=(await DeviceOrientationEvent.requestPermission())==='granted'}catch{tiltPermission=false}
- }
- if(page!=='permission'||modal.open){if(page==='permission')ready();return}
- countdown();
+ const startPage=page;
+ if(startPage!=='ready' && startPage!=='pause')return;
+ const control=$(`[data-a="${startPage==='ready'?'begin':'resume'}"]`);
+ if(!control||control.disabled)return;
+ control.disabled=true;
+ unlockAudio();
+ try{
+  // iOS requires the permission request directly inside the player's tap.
+  if(tiltAvailable() && typeof DeviceOrientationEvent.requestPermission==='function' && tiltPermission===null){
+   try{tiltPermission=(await DeviceOrientationEvent.requestPermission())==='granted';}catch{tiltPermission=false;}
+  }
+  if(page===startPage && control.isConnected && !document.hidden && !modal.open)countdown();
+ }finally{control.disabled=false;}
 }
-function stopClock(){clearInterval(tickId);window.removeEventListener('deviceorientation',orientation);armed=false;lastZ=null}
+function stopClock(){
+ clearInterval(tickId);
+ window.removeEventListener('deviceorientation',orientation);
+ seenSensor=false;
+ armed=false;
+ neutralAngle=null;
+}
 function countdown(){
- stopClock();wake();seenSensor=false;flashUntil=0;
- if(cfg.tilt&&tiltPermission!==false)window.addEventListener('deviceorientation',orientation);
- show(`<main class="countdown"><p>${T('Handy an die Stirn!','Telefonu alnına tut!',"Phone to your forehead!")}</p><b id="count" aria-live="polite">3</b><p>${T('Display zu den anderen drehen','Ekranı diğer oyunculara çevir',"Face the screen towards the others")}</p></main>`,'countdown',true);
+ stopClock();wake();flashUntil=0;
+ show(`<main class="countdown"><p>${T('Handy an die Stirn!','Telefonu alnına tut!',"Phone to your forehead!")}</p><b id="count" aria-live="polite">3</b><p>${T('Display aufrecht zur Gruppe halten','Ekranı dik tut ve gruba çevir','Hold the screen upright facing the group','Mantén la pantalla vertical, mirando hacia el grupo','Tiens l’écran à la verticale, face au groupe')}</p></main>`,'countdown',true);
+ if(tiltAvailable())window.addEventListener('deviceorientation',orientation);
  const end=now()+3000;let previous=0;
  const step=()=>{const value=Math.ceil((end-now())/1000);if(value<=0){clearInterval(tickId);arena();return}if(value!==previous){previous=value;$('#count').textContent=value;tone([420])}};
  tickId=setInterval(step,50);step();
 }
-// The vertical component of the screen normal is independent of portrait/landscape rotation.
-// Require a return to the upright position before accepting another tilt.
-function orientation(e){
- if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
- seenSensor=true;const rad=Math.PI/180;lastZ=Math.cos(e.beta*rad)*Math.cos(e.gamma*rad);
- if(Math.abs(lastZ)<.37)armed=true;
- if(page!=='play')return;
- if(armed&&Math.abs(lastZ)>.71&&now()>=flashUntil){armed=false;answer(lastZ<0)}
- guide();
+// The elevation of the outward-facing screen normal has the same sign in
+// portrait and both landscape positions. A downward-facing screen is negative.
+function orientation(event){
+ if(!['countdown','play'].includes(page) || !Number.isFinite(event.beta) || !Number.isFinite(event.gamma))return;
+ const wasArmed=armed,hadSensor=seenSensor;
+ seenSensor=true;
+ const rad=Math.PI/180;
+ const vertical=Math.cos(event.beta*rad)*Math.cos(event.gamma*rad);
+ const angle=Math.asin(Math.max(-1,Math.min(1,vertical)))/rad;
+ if((neutralAngle===null || page==='countdown') && Math.abs(angle)<=uprightRange)neutralAngle=angle;
+ if(neutralAngle!==null){
+  const offset=angle-neutralAngle;
+  if(Math.abs(offset)<=returnRange)armed=true;
+  else if(page==='countdown')armed=false;
+  else if(armed && Math.abs(offset)>=gestureAngle){
+   // Consume even a gesture made while the previous answer is flashing.
+   // Holding that position must never score the next card.
+   armed=false;
+   if(!flashUntil)answer(offset<0);
+  }
+ }
+ if(page==='play' && (wasArmed!==armed || !hadSensor))guide();
 }
-function guide(){let g=$('#guide');if(!g)return;const msg=seenSensor?(armed?T('Kippen aktiv · Boden = richtig · Decke = weiter','Eğerek oyna · Aşağı = doğru · Yukarı = pas',"Tilt down for correct · Tilt up to pass"):T('Handy wieder aufrecht halten · Tippen geht immer','Telefonu tekrar dik tut veya ekrana dokun',"Hold the phone upright again or tap a button")):T('Tippt auf „Weiter“ oder „Richtig“','“Pas” veya “Doğru” düğmesine dokunun',"Tap “Pass” or “Correct”");if(g.textContent!==msg)g.textContent=msg}
+function guide(){
+ const hint=$('#guide');
+ if(!hint)return;
+ for(const direction of document.querySelectorAll('.tilt-direction')){
+  if(direction.hidden===seenSensor)direction.hidden=!seenSensor;
+ }
+ const message=!seenSensor
+  ? T('Die Gruppe tippt auf eine Antwort.','Grup bir cevaba dokunur.','The group taps an answer.','El grupo toca una respuesta.','Le groupe appuie sur une réponse.')
+  : armed?'':T('Handy wieder aufrecht halten','Telefonu tekrar dik tut','Bring the phone upright','Vuelve a poner el móvil vertical','Redresse le téléphone');
+ if(hint.textContent!==message)hint.textContent=message;
+}
 function arena(){
  if(!activeCard)activeCard=draw();if(!activeCard)return finishTurn(T('Alle Begriffe gespielt','Tüm kelimeler oynandı!',"All words played!"));
- show(`<main class="arena"><div class="gamebar"><div>${round('pause','pause',T('Pause','Duraklat',"Pause"))}${KopfCharacters.render(person(),'kp-avatar-small')}<span class="player">${nameAt(person())}</span></div><div class="clock" id="clock">${cfg.seconds||'∞'}</div><div><span id="score" aria-label="${T('Punkte','Puan',"Points")}">✓ ${tally(turn)}</span>${document.fullscreenEnabled?round('fullscreen','full',T('Vollbild umschalten','Tam ekranı aç veya kapat',"Toggle fullscreen")):''}${cfg.seconds?'':button('endTurn',T('Fertig','Bitir',"Done"),'ghost')}</div></div><div class="timebar" ${cfg.seconds?'':'hidden'}><i id="bar"></i></div><div class="word-area"><div id="tag" class="tag"></div><div class="wordbox"><div class="word" id="word" aria-live="polite"></div></div><div class="guide" id="guide"></div></div><div class="controls">${button('pass',T('Weiter','Pas',"Pass"),'btn red','skip')}${button('hit',T('Richtig','Doğru',"Correct"),'btn green','check')}</div><div id="flash" class="flash" hidden></div></main>`,'play',true);
- displayCard();guide();tone([740,990]);previousSecond=-1;clockEnd=now()+remaining;tickId=setInterval(tick,45);tick();
+ show(`<main class="arena"><div class="gamebar"><div>${round('pause','pause',T('Pause','Duraklat',"Pause"))}${KopfCharacters.render(person(),'kp-avatar-small')}<span class="player">${nameAt(person())}</span></div><div class="clock" id="clock">${cfg.seconds||'∞'}</div><div><span id="score" aria-label="${T('Punkte','Puan',"Points")}">✓ ${tally(turn)}</span>${document.fullscreenEnabled?round('fullscreen','full',T('Vollbild umschalten','Tam ekranı aç veya kapat',"Toggle fullscreen")):''}${cfg.seconds?'':button('endTurn',T('Fertig','Bitir',"Done"),'ghost')}</div></div><div class="timebar" ${cfg.seconds?'':'hidden'}><i id="bar"></i></div><div class="word-area"><div id="tag" class="tag"></div><div class="wordbox"><div class="word" id="word" aria-live="polite"></div></div><div class="guide" id="guide"></div></div><div class="controls">${verdictButton(false)}${verdictButton(true)}</div><div id="flash" class="flash" hidden></div></main>`,'play',true);
+ guide();displayCard();tone([740,990]);previousSecond=-1;clockEnd=now()+remaining;tickId=setInterval(tick,45);tick();
 }
 function displayCard(){
  if(!activeCard)return;
@@ -86,15 +133,16 @@ function tick(){
   if(sec!==previousSecond){previousSecond=sec;$('#clock').textContent=sec+T(' s',' sn'," s");$('#clock').classList.toggle('urgent',sec<=5);if(sec<=5)tone([470],65)}
   $('#bar').style.transform='scaleX('+(remaining/(cfg.seconds*1000))+')';
  }
- if(flashUntil&&t>=flashUntil){flashUntil=0;if(!activeCard)return finishTurn(T('Alle Begriffe gespielt','Tüm kelimeler oynandı!',"All words played!"));displayCard();$('#flash').hidden=true;guide()}
+ if(flashUntil&&t>=flashUntil){flashUntil=0;if(!activeCard)return finishTurn(T('Alle Begriffe gespielt','Tüm kelimeler oynandı!',"All words played!"));guide();displayCard();$('#flash').hidden=true}
 }
 function answer(ok){
  if(page!=='play'||flashUntil||!activeCard)return;
  if(cfg.seconds&&now()>=clockEnd)return finishTurn(T('Zeit um!','Süre doldu!',"Time’s up!"));
+ armed=false;
  turn.push({...activeCard,ok});activeCard=draw();flashUntil=now()+480;
  window.KopfSession?.checkpoint();
  $('#score').textContent='✓ '+tally(turn);
- const f=$('#flash');f.className='flash'+(ok?'':' pass');f.innerHTML=ic(ok?'check':'skip')+(ok?T('Richtig!','Doğru!',"Correct!"):T('Weiter!','Pas!',"Pass!"));f.hidden=false;
+ const f=$('#flash');f.className='flash'+(ok?'':' pass');f.innerHTML=ic(ok?'check':'x')+verdictLabel(ok);f.hidden=false;
  tone(ok?[660,990]:[330,230]);if(typeof navigator.vibrate==='function')navigator.vibrate(ok?45:[25,45,25]);
 }
 function pause(){
@@ -163,7 +211,7 @@ document.addEventListener('click',async e=>{
  case 'hit':answer(true);break;
  case 'pass':answer(false);break;
  case 'pause':pause();break;
- case 'resume':unlockAudio();countdown();break;
+ case 'resume':await begin();break;
  case 'fullscreen':try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast(T('Vollbild ist hier nicht verfügbar.','Bu cihazda tam ekran kullanılamıyor.',"Fullscreen is unavailable here."))}break;
  case 'endTurn':finishTurn(T('Zug beendet','Sıra bitti!',"Turn over!"));break;
  case 'correct':{let a=turn[+b.dataset.i];a.ok=!a.ok;a.unfinished=false;review();$('[data-i="'+b.dataset.i+'"]')?.focus({preventScroll:true});break}
@@ -178,7 +226,7 @@ document.addEventListener('keydown',e=>{
  if(modal.open||e.repeat)return;
  if(page==='play'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();answer(['ArrowRight','ArrowDown'].includes(e.key))}
  else if(['play','countdown'].includes(page)&&[' ','Escape'].includes(e.key)){e.preventDefault();pause()}
- else if(page==='pause'&&e.key===' '&&e.target===document.body){e.preventDefault();countdown()}
+ else if(page==='pause'&&e.key===' '&&e.target===document.body){e.preventDefault();begin()}
 });
 modal.addEventListener('click',e=>{if(e.target!==modal)return;let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});

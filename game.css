@@ -55,3 +55,7 @@ html[lang=tr] .wordmark b{font-size:.98em;line-height:1.25}html[lang=tr] .party-
 @media(max-width:359px){.brand{font-size:0}.tools{gap:6px}.languages button{width:34px}.hero{height:130px}.config span{font-size:.85rem}}
 @media(orientation:landscape) and (max-height:560px){.top{padding-top:8px}.hero{margin:6px auto 15px}.mascot,.mascot.right{max-height:125px}.dock{padding:7px 0 11px}.dock .btn{min-height:43px}.ready h1{font-size:1.85rem}.controls .btn{min-height:46px;font-size:1.25rem}.paused .panel h1{font-size:1.7rem}}
 @media(hover:hover){.tile:hover{transform:translateY(-3px);filter:brightness(1.025)}.tile:hover img{transform:translateY(-3px) rotate(-3deg) scale(1.035)}.languages button:hover{color:white;background:#ffffff25}.languages button[aria-pressed=true]:hover{color:#2b134c;background:#fff}.ghost:hover,.help:hover,.round:hover{background-color:#7551b4}}
+
+/* Keep the tilt direction attached to its matching answer, also in landscape. */
+.arena .controls .tilt-direction{display:block;font:800 clamp(.7rem,2vw,.86rem)/1.2 Nunito,system-ui,sans-serif;margin-top:.15em}
+.arena .controls .tilt-direction[hidden],.arena .guide:empty{display:none}

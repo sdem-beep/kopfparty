@@ -177,3 +177,56 @@
   .kp-prof-current { gap: 9px; padding: 10px; }
   .kp-prof-button { padding-inline: 9px; }
 }
+
+.kp-setup-sheet .kp-setup-game {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  margin: 0 0 .65rem;
+}
+.kp-setup-sheet .kp-count-control button { min-width: 46px; min-height: 46px; }
+.kp-setup-sheet .kp-setup-timing {
+  margin: .55rem 0 1.15rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: #664f75;
+  text-align: center;
+  font: 800 .88rem/1.45 Nunito,sans-serif;
+}
+.kp-setup-option {
+  margin: .6rem 0;
+  padding: 0 1rem;
+  background: #f7f1fb;
+  border: 1px solid #d9c9e6;
+  border-radius: 15px;
+}
+.kp-setup-option summary {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 50px;
+  color: #4a2e64;
+  font: 900 .96rem/1.3 Nunito,sans-serif;
+  list-style: none;
+  cursor: pointer;
+}
+.kp-setup-option summary::-webkit-details-marker { display:none; }
+.kp-setup-option summary::after {
+  content: '';
+  display: block;
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.kp-setup-option[open] { background: #fcf9fe; padding-bottom: .85rem; }
+.kp-setup-option[open] summary::after { content: ''; transform: rotate(225deg); }
+.kp-setup-option summary:focus-visible { outline: 3px solid #7849b1; outline-offset: 3px; border-radius: 6px; }
+.kp-setup-option .kp-grouping { margin: .3rem 0 1rem; }
+.kp-setup-option .kp-name-label { min-width: 0; }
+.kp-setup-option .kp-name-label input { font-size: 1rem; }
